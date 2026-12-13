@@ -11,13 +11,16 @@ export default function Details(){
     let teamMessage = `Reúna seu time em um único espaço de colaboração. 
     Compartilhe tarefas, acompanhe o progresso e mantenha todos alinhados para alcançar objetivos em conjunto.`
     return (
-        <div className="flex flex-col h-full w-full items-center gap-5 py-3 scroll-mt-20 px-7" id="details">
-            <h1 className="text-primary text-4xl font-bold">Detalhes</h1>
-            <div className="flex flex-1 h-full w-full items-center justify-evenly max-[1200px]:flex-col gap-5">
+        <section className="relative flex min-h-screen w-full scroll-mt-20 flex-col items-center overflow-hidden px-5 py-20 sm:px-8" id="details">
+            <div className="mb-12 max-w-2xl text-center">
+                <span className="mb-4 inline-flex rounded-full border border-border bg-card/80 px-4 py-1.5 text-sm font-medium text-muted-foreground shadow-sm">Conheça o Noban</span>
+                <h1 className="text-4xl font-bold tracking-tight text-primary sm:text-5xl">Detalhes</h1>
+            </div>
+            <div className="grid w-full max-w-6xl grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
                 <FlashCard message={onlineMessage} image={online}/>
                 <FlashCard message={organizingMessage} image={organizing}/>
                 <FlashCard message={teamMessage} image={team}/>
             </div>
-        </div>
+        </section>
     )
 }

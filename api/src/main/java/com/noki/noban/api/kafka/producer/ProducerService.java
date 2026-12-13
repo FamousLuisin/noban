@@ -1,29 +1,48 @@
 package com.noki.noban.api.kafka.producer;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.util.UUID;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.noki.noban.api.dto.internal.WelcomeEmail;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.noki.noban.api.models.OutboxModel;
+import com.noki.noban.api.repository.OutboxRepository;
 
 @Service 
 public class ProducerService {
     
-    private final String emailTopic;
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final OutboxRepository outboxRepository;
+    private final ObjectMapper objectMapper;
+    private final OutboxWorker outboxWorker;
 
     public ProducerService(
-            @Value ("${topics.email.request.topic}") String emailTopic,
-            KafkaTemplate<String, Object> kafkaTemplate,
-            ObjectMapper objectMapper
+            OutboxRepository outboxRepository,
+            ObjectMapper objectMapper,
+            OutboxWorker outboxWorker
         ){
-        this.emailTopic = emailTopic;
-        this.kafkaTemplate = kafkaTemplate;
+        this.outboxRepository = outboxRepository;
+        this.objectMapper = objectMapper;
+        this.outboxWorker = outboxWorker;
     }
 
     public void sendWelcomeEmail(String to, String name) {
-        WelcomeEmail welcomeEmail = new WelcomeEmail(to, name);
-        kafkaTemplate.send(emailTopic, welcomeEmail);
+        ObjectNode payload = objectMapper.createObjectNode();
+        payload.put("subject", to);
+        payload.put("name", name);
+        UUID aggregateId = UUID.randomUUID();
+        OutboxModel event = new OutboxModel();
+        event.setEventType("email-request");
+        event.setPayload(payload);
+        event.setCreatedAt(LocalDateTime.now());
+        event.setAggregateType("Email");
+        event.setAggregateId(aggregateId);
+        payload.put("aggregateId", aggregateId.toString());
+        event.setPayload(payload);
+        event.setStatus("PENDING");
+        event.setAttempts(0);
+        OutboxModel savedEvent = outboxRepository.saveAndFlush(event);
+        outboxWorker.publish(savedEvent);
     }
 }

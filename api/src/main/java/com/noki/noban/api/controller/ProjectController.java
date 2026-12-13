@@ -8,9 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.noki.noban.api.controller.docs.ProjectControllerDocs;
@@ -25,13 +23,9 @@ import com.noki.noban.api.security.user.CustomUserDetails;
 import com.noki.noban.api.services.InviteService;
 import com.noki.noban.api.services.ProjectService;
 
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
 @RequestMapping("/api/projects")
@@ -46,7 +40,7 @@ public class ProjectController implements ProjectControllerDocs {
     }
     
     @PostMapping
-    public ResponseEntity<ProjectResponseWithStages> createProject(@RequestBody @Valid ProjectRequest request){
+    public ResponseEntity<ProjectResponseWithStages> createProject(ProjectRequest request){
 
         CustomUserDetails userDetails = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
@@ -57,16 +51,10 @@ public class ProjectController implements ProjectControllerDocs {
 
     @GetMapping("/my")
     public ResponseEntity<UserProjectsResponse> listMyProjects(
-        @RequestParam(name = "size", defaultValue = "10") 
-        @Min(value = 1, message = "Size must be greater than 0")
-        @Max(value = 100, message = "Size must be less than or equal to 100")
         Integer size, 
 
-        @RequestParam(name = "page", defaultValue = "0") 
-        @Min(value = 0, message = "Page must be greater than or equal to 0")
         Integer page,
 
-        @RequestParam(name = "direction", defaultValue = "ASC") 
         Direction direction
     ) {
         CustomUserDetails userDetails = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -79,18 +67,12 @@ public class ProjectController implements ProjectControllerDocs {
     
     @GetMapping(path = "/{id}/users")
     public ResponseEntity<ProjectUsersResponse> listProjectUsers(
-        @PathVariable(name = "id") String id,
+        String id,
 
-        @RequestParam(name = "size", defaultValue = "10") 
-        @Min(value = 1, message = "Size must be greater than 0")
-        @Max(value = 100, message = "Size must be less than or equal to 100")
         Integer size, 
 
-        @RequestParam(name = "page", defaultValue = "0") 
-        @Min(value = 0, message = "Page must be greater than or equal to 0")
         Integer page,
 
-        @RequestParam(name = "direction", defaultValue = "ASC") 
         Direction direction
     ){
         CustomUserDetails userDetails = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -103,7 +85,7 @@ public class ProjectController implements ProjectControllerDocs {
 
     @GetMapping("/{id}")
     public ResponseEntity<ProjectResponseWithStages> getProject(
-        @PathVariable(name = "id") String id
+        String id
     ) {
         CustomUserDetails userDetails = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
@@ -115,8 +97,8 @@ public class ProjectController implements ProjectControllerDocs {
 
     @PutMapping(path = "/{id}")
     public ResponseEntity<ProjectResponse> updateProject(
-        @PathVariable(name = "id") String id,
-        @RequestBody @Valid ProjectRequest request
+        String id,
+        ProjectRequest request
     ){
         CustomUserDetails userDetails = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal(); 
         
@@ -125,7 +107,7 @@ public class ProjectController implements ProjectControllerDocs {
 
     @DeleteMapping (path = "/{id}")
     public ResponseEntity<Void> deleteProject(
-        @PathVariable(name = "id") String id
+        String id
     ){
         CustomUserDetails userDetails = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
@@ -135,8 +117,8 @@ public class ProjectController implements ProjectControllerDocs {
     }
 
     @PostMapping(path = "/{id}/invites")
-    public ResponseEntity<Void> createInvite(@RequestBody @Valid InviteRequest inviteRequest,
-                                          @PathVariable("id") String projectId) {
+    public ResponseEntity<Void> createInvite(InviteRequest inviteRequest,
+                                          String projectId) {
         CustomUserDetails sender = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         inviteService.createInvite(inviteRequest, projectId, sender.getUser());
 
@@ -145,18 +127,12 @@ public class ProjectController implements ProjectControllerDocs {
 
     @GetMapping(path = "/{id}/invites")
     public ResponseEntity<ProjectInvitesResponse> listProjectInvites(
-        @PathVariable("id") String projectId,
+        String projectId,
 
-        @RequestParam(name = "size", defaultValue = "10") 
-        @Min(value = 1, message = "Size must be greater than 0")
-        @Max(value = 100, message = "Size must be less than or equal to 100")
         Integer size, 
 
-        @RequestParam(name = "page", defaultValue = "0") 
-        @Min(value = 0, message = "Page must be greater than or equal to 0")
         Integer page,
 
-        @RequestParam(name = "direction", defaultValue = "ASC") 
         Direction direction
     ) {
         CustomUserDetails user = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();

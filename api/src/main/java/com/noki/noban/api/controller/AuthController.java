@@ -6,8 +6,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -17,11 +18,6 @@ import com.noki.noban.api.dto.request.LoginRequest;
 import com.noki.noban.api.dto.request.RegisterRequest;
 import com.noki.noban.api.dto.response.JwtResponse;
 import com.noki.noban.api.services.AuthService;
-
-import jakarta.validation.Valid;
-
-import org.springframework.web.bind.annotation.CookieValue;
-import org.springframework.web.bind.annotation.GetMapping;
 
 @RestController
 @RequestMapping("/auth")
@@ -41,7 +37,7 @@ public class AuthController implements AuthControllerDocs {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<JwtResponse> register(@RequestBody @Valid RegisterRequest request) {
+    public ResponseEntity<JwtResponse> register(RegisterRequest request) {
         AuthResult result = authService.register(request);
         
         ResponseCookie cookie = generateRefreshCookie(result.refreshToken());
@@ -53,7 +49,7 @@ public class AuthController implements AuthControllerDocs {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<JwtResponse> login(@RequestBody @Valid LoginRequest request) {
+    public ResponseEntity<JwtResponse> login(LoginRequest request) {
         AuthResult result = authService.login(request);
 
         ResponseCookie cookie = generateRefreshCookie(result.refreshToken());
@@ -77,12 +73,12 @@ public class AuthController implements AuthControllerDocs {
     }
 
     @GetMapping("/logout")
-    public ResponseEntity<?> logout(@CookieValue(name = "refreshToken", required = true) String token) {
+    public ResponseEntity<?> logout(@CookieValue(name = "refreshToken", required = false) String token) {
         
         ResponseCookie cookie = ResponseCookie.from("refreshToken", "")
             .maxAge(0)
             .httpOnly(true)
-            .secure(false)
+            .secure(secure)
             .path("/")
             .build();
 

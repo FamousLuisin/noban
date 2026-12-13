@@ -26,6 +26,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import com.noki.noban.api.dto.internal.AuthResult;
 import com.noki.noban.api.dto.request.LoginRequest;
 import com.noki.noban.api.dto.request.RegisterRequest;
+import com.noki.noban.api.kafka.producer.ProducerService;
 import com.noki.noban.api.mocks.RoleMock;
 import com.noki.noban.api.mocks.UserDetailsMock;
 import com.noki.noban.api.mocks.UserModelMock;
@@ -50,6 +51,9 @@ public class AuthServiceTest {
 
     @Mock
     private RoleRepository roleRepository;
+
+    @Mock
+    private ProducerService producerService;
 
     @Mock
     private PasswordEncoder passwordEncoder;
@@ -80,6 +84,7 @@ public class AuthServiceTest {
         RoleModel roleModel = roleMock.getRoleUser();
         CustomUserDetails userDetails = userDetailsMock.getUserDetails(roleModel);
 
+        Mockito.doNothing().when(producerService).sendWelcomeEmail(anyString(), anyString());
         Mockito.when(roleRepository.findByName(RoleType.ROLE_USER)).thenReturn(roleModel);
         Mockito.when(passwordEncoder.encode(anyString())).thenReturn("senhaCriptografada123!");
         Mockito.when(authenticationManager.authenticate(any())).thenReturn(authentication);

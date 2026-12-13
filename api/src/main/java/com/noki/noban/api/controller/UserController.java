@@ -4,7 +4,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -16,7 +15,6 @@ import com.noki.noban.api.dto.response.UserResponse;
 import com.noki.noban.api.security.user.CustomUserDetails;
 import com.noki.noban.api.services.UserService;
 
-import jakarta.validation.Valid;
 
 @RestController 
 @RequestMapping("/api/users")
@@ -36,7 +34,7 @@ public class UserController implements UserControllerDocs {
     }
 
     @PatchMapping("/email")
-    public ResponseEntity<UserResponse> updateEmail(@RequestBody @Valid UserChangeEmailRequest userChangeEmailRequest) {
+    public ResponseEntity<UserResponse> updateEmail(UserChangeEmailRequest userChangeEmailRequest) {
         CustomUserDetails user = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
         userService.updateEmail(user.getUser(), userChangeEmailRequest);
@@ -44,7 +42,7 @@ public class UserController implements UserControllerDocs {
     }
 
     @PatchMapping("/password")
-    public ResponseEntity<UserResponse> updatePassword(@RequestBody @Valid UserChangePasswordRequest userChangePasswordRequest) {
+    public ResponseEntity<UserResponse> updatePassword(UserChangePasswordRequest userChangePasswordRequest) {
         
         CustomUserDetails user = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
@@ -54,7 +52,7 @@ public class UserController implements UserControllerDocs {
     }
 
     @PatchMapping("/name")
-    public ResponseEntity<UserResponse> updateName(@RequestBody @Valid UserChangeNameRequest userChangeNameRequest) {
+    public ResponseEntity<UserResponse> updateName(UserChangeNameRequest userChangeNameRequest) {
         CustomUserDetails user = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
         userService.updateName(user.getUser(), userChangeNameRequest);

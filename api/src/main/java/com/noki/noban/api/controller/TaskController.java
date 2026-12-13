@@ -13,22 +13,19 @@ import com.noki.noban.api.dto.response.TaskResponse;
 import com.noki.noban.api.security.user.CustomUserDetails;
 import com.noki.noban.api.services.TaskService;
 
-import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 
 
-@RestController 
+@RestController
 @RequestMapping("/api/projects/{projectId}/tasks")
 public class TaskController implements TaskControllerDocs {
-    
+
     private final TaskService taskService;
 
     public TaskController(TaskService taskService) {
@@ -36,28 +33,28 @@ public class TaskController implements TaskControllerDocs {
     }
 
     @PostMapping
-    public ResponseEntity<TaskResponse> createTask(@RequestBody @Valid TaskRequest taskRequest,
-                           @PathVariable ("projectId") String projectId) {
+    public ResponseEntity<TaskResponse> createTask(TaskRequest taskRequest,
+                           String projectId) {
         CustomUserDetails user = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         TaskResponse response = taskService.createTask(taskRequest, projectId, user.getUser());
-        
+
         return ResponseEntity.ok(response);
     }
 
     @PatchMapping("/{taskId}/stage")
-    public ResponseEntity<TaskResponse> changeStageTask(@RequestBody @Valid TaskChangeStageRequest taskRequest,
-                           @PathVariable ("projectId") String projectId, 
-                           @PathVariable ("taskId") String taskId) {
+    public ResponseEntity<TaskResponse> changeStageTask(TaskChangeStageRequest taskRequest,
+                           String projectId,
+                           String taskId) {
         CustomUserDetails user = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         taskService.changeStage(taskRequest, projectId, taskId, user.getUser());
-        
+
         return ResponseEntity.ok().build();
     }
-    
+
     @PutMapping("/{taskId}")
-    public ResponseEntity<TaskResponse> updateTask(@PathVariable("taskId") String taskId, 
-                            @PathVariable("projectId") String projectId,
-                            @RequestBody @Valid TaskUpdateRequest taskUpdateRequest) {
+    public ResponseEntity<TaskResponse> updateTask(String taskId,
+                            String projectId,
+                            TaskUpdateRequest taskUpdateRequest) {
         CustomUserDetails user = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         TaskResponse response = taskService.updateTaks(projectId, taskId, user.getUser(), taskUpdateRequest);
 
@@ -66,9 +63,9 @@ public class TaskController implements TaskControllerDocs {
 
     @PatchMapping("/{taskId}/assigned")
     public ResponseEntity<Void> changeAssignedToTask(
-            @PathVariable("projectId") String projectId,
-            @PathVariable("taskId") String taskId,
-            @RequestBody @Valid TaskChangeAssignedToRequest taskRequest) {
+            String projectId,
+            String taskId,
+            TaskChangeAssignedToRequest taskRequest) {
         CustomUserDetails user = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         taskService.changeAssignedTo(projectId, taskId, user.getUser(), taskRequest);
 
@@ -77,10 +74,10 @@ public class TaskController implements TaskControllerDocs {
 
     @PatchMapping("/{taskId}/priority")
     public ResponseEntity<Void> changePriorityTask(
-            @PathVariable("projectId") String projectId,
-            @PathVariable("taskId") String taskId,
-            @RequestBody @Valid TaskChangePriorityRequest taskRequest) {
-        
+            String projectId,
+            String taskId,
+            TaskChangePriorityRequest taskRequest) {
+
         CustomUserDetails user = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         taskService.changePriority(projectId, taskId, user.getUser(), taskRequest);
 
@@ -89,8 +86,8 @@ public class TaskController implements TaskControllerDocs {
 
     @DeleteMapping("/{taskId}")
     public ResponseEntity<Void> deleteTask(
-            @PathVariable("projectId") String projectId,
-            @PathVariable("taskId") String taskId) {
+            String projectId,
+            String taskId) {
         CustomUserDetails user = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         taskService.deleteTask(projectId, taskId, user.getUser());
 

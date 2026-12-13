@@ -25,8 +25,8 @@ export default function AuthDropdown() {
         <DropdownMenuGroup>
           {isLoggedIn() ? (
             <>
-              <DropdownMenuLabel>my account</DropdownMenuLabel>
-              <DropdownMenuItem className="cursor-pointer">Dashboard</DropdownMenuItem>
+              <DropdownMenuLabel>Minha conta</DropdownMenuLabel>
+              <DropdownMenuItem className="cursor-pointer" render={<Link to="/dashboard" />}>Dashboard</DropdownMenuItem>
               <DropdownMenuItem className="cursor-pointer" onClick={logout}>Logout</DropdownMenuItem>
             </>
           ) : (

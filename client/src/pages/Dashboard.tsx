@@ -1,0 +1,68 @@
+import { useQuery } from "@tanstack/react-query"
+import { ArrowUpRight, BriefcaseBusiness, CheckCircle2, CircleDashed, FolderKanban, LayoutDashboard, ListTodo, Plus } from "lucide-react"
+import { useAuth } from "@/context/AuthContext"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import WorkspaceLayout from "@/components/workspace/WorkspaceLayout"
+import type { WorkspaceNavItem } from "@/components/workspace/types"
+import { getProjectDetails, getProjects } from "@/services/dashboard"
+
+const dashboardNavItems: WorkspaceNavItem[] = [
+  { label: "Visão geral", to: "#overview", icon: LayoutDashboard },
+  { label: "Projetos", to: "#projects", icon: FolderKanban },
+  { label: "Tarefas", to: "#tasks", icon: ListTodo },
+]
+
+export default function Dashboard() {
+  const { name } = useAuth()
+  const projectsQuery = useQuery({ queryKey: ["my-projects"], queryFn: getProjects })
+  const projects = projectsQuery.data?.listProjects ?? []
+  const detailsQuery = useQuery({
+    queryKey: ["dashboard-project-details", projects.map(({ id }) => id)],
+    queryFn: () => getProjectDetails(projects),
+    enabled: projects.length > 0,
+  })
+  const detailedProjects = detailsQuery.data ?? []
+  const tasks = detailedProjects.flatMap((project) => project.stages.flatMap((stage) => stage.tasks.map((task) => ({ ...task, project: project.name, stage: stage.name }))))
+  const openTasks = tasks.filter((task) => !/conclu|done|complete/i.test(task.stage)).length
+  return (
+    <WorkspaceLayout
+      userName={name}
+      navItems={dashboardNavItems}
+      activeItem="Visão geral"
+      contentId="overview"
+    >
+          <header className="mb-9 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="mb-1 text-sm text-muted-foreground">Seu espaço de trabalho</p>
+              <h1 className="text-3xl font-semibold tracking-tight">Olá, {name?.split(" ")[0] || "bem-vindo"} 👋</h1>
+              <p className="mt-2 text-muted-foreground">Acompanhe seus projetos e mantenha as tarefas em movimento.</p>
+            </div>
+            <Button className="gap-2"><Plus /> Novo projeto</Button>
+          </header>
+
+          <section className="mb-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <SummaryCard label="Projetos" value={projectsQuery.isLoading ? "—" : String(projectsQuery.data?.totalElements ?? projects.length)} icon={<BriefcaseBusiness className="size-5" />} note="Projetos que você acompanha" />
+            <SummaryCard label="Tarefas em aberto" value={detailsQuery.isLoading ? "—" : String(openTasks)} icon={<CircleDashed className="size-5" />} note="Em todos os seus projetos" />
+            <SummaryCard label="Tarefas no total" value={detailsQuery.isLoading ? "—" : String(tasks.length)} icon={<CheckCircle2 className="size-5" />} note="Tarefas cadastradas" />
+          </section>
+
+          <section id="projects" className="mb-10 scroll-mt-6">
+            <div className="mb-4 flex items-end justify-between gap-3"><div><h2 className="text-xl font-semibold">Seus projetos</h2><p className="mt-1 text-sm text-muted-foreground">Tudo que está em andamento no seu workspace.</p></div><Button variant="ghost" size="sm" className="gap-1">Ver todos <ArrowUpRight /></Button></div>
+            {projectsQuery.isLoading ? <p className="py-10 text-center text-sm text-muted-foreground">Carregando projetos…</p> : projectsQuery.isError ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Não foi possível carregar os projetos. Tente novamente mais tarde.</CardContent></Card> : projects.length === 0 ? <Card className="border-dashed"><CardContent className="flex flex-col items-center py-12 text-center"><FolderKanban className="mb-3 size-9 text-muted-foreground" /><h3 className="font-medium">Seu primeiro projeto começa aqui</h3><p className="mt-1 max-w-sm text-sm text-muted-foreground">Crie um projeto para organizar o trabalho e acompanhar as tarefas em um só lugar.</p><Button className="mt-5 gap-2"><Plus /> Criar projeto</Button></CardContent></Card> : <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{projects.map((project, index) => {
+              const projectTasks = detailedProjects.find(({ id }) => id === project.id)?.stages.flatMap((stage) => stage.tasks) ?? []
+              return <Card key={project.id} className="transition-shadow hover:shadow-md"><CardHeader><div className="mb-2 flex items-center justify-between"><div className={`grid size-10 place-items-center rounded-xl ${index % 2 ? "bg-violet-500/10 text-violet-600" : "bg-sky-500/10 text-sky-600"}`}><FolderKanban className="size-5" /></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">{project.role}</span></div><CardTitle>{project.name}</CardTitle><CardDescription className="line-clamp-2 min-h-10">{project.description || "Sem descrição"}</CardDescription></CardHeader><CardContent><div className="flex items-center justify-between border-t pt-4 text-sm"><span className="text-muted-foreground">{detailsQuery.isLoading ? "Carregando tarefas…" : `${projectTasks.length} tarefas`}</span><Button variant="ghost" size="sm" className="gap-1">Abrir <ArrowUpRight /></Button></div></CardContent></Card>
+            })}</div>}
+          </section>
+
+          <section id="tasks" className="scroll-mt-6">
+            <div className="mb-4 flex items-end justify-between gap-3"><div><h2 className="text-xl font-semibold">Tarefas recentes</h2><p className="mt-1 text-sm text-muted-foreground">Uma visão rápida do que está acontecendo.</p></div></div>
+            <Card><CardContent className="p-0">{detailsQuery.isLoading ? <p className="py-10 text-center text-sm text-muted-foreground">Carregando tarefas…</p> : tasks.length === 0 ? <div className="py-10 text-center text-sm text-muted-foreground">As tarefas dos seus projetos aparecerão aqui.</div> : <div className="divide-y">{tasks.slice(0, 5).map((task) => <div key={task.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><div className="flex min-w-0 items-center gap-3"><div className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted"><ListTodo className="size-4 text-muted-foreground" /></div><div className="min-w-0"><p className="truncate text-sm font-medium">{task.title}</p><p className="truncate text-xs text-muted-foreground">{task.project} · {task.stage}</p></div></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">{task.priority || "Normal"}</span></div>)}</div>}</CardContent></Card>
+          </section>
+    </WorkspaceLayout>
+  )
+}
+
+function SummaryCard({ label, value, icon, note }: { label: string; value: string; icon: React.ReactNode; note: string }) {
+  return <Card><CardHeader className="flex-row items-start justify-between"><div><CardDescription>{label}</CardDescription><CardTitle className="mt-2 text-3xl">{value}</CardTitle></div><div className="rounded-lg bg-primary/10 p-2.5 text-primary">{icon}</div></CardHeader><CardContent><p className="text-xs text-muted-foreground">{note}</p></CardContent></Card>
+}

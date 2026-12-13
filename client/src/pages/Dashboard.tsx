@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
-import { ArrowUpRight, BriefcaseBusiness, CheckCircle2, CircleDashed, FolderKanban, LayoutDashboard, ListTodo, Plus } from "lucide-react"
+import { ArrowUpRight, BriefcaseBusiness, CheckCircle2, CircleDashed, FolderKanban, Inbox, LayoutDashboard, ListTodo, Plus } from "lucide-react"
 import { useAuth } from "@/context/AuthContext"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -15,6 +15,7 @@ const dashboardNavItems: WorkspaceNavItem[] = [
   { label: "Visão geral", to: "#overview", icon: LayoutDashboard },
   { label: "Projetos", to: "#projects", icon: FolderKanban },
   { label: "Tarefas", to: "#tasks", icon: ListTodo },
+  { label: "Meus convites", to: "/invites", icon: Inbox },
 ]
 
 export default function Dashboard() {

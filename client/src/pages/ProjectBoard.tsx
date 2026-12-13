@@ -1,18 +1,20 @@
 import { useRef } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { DragEvent } from "react"
-import { ArrowLeft, ListTodo } from "lucide-react"
+import { ArrowLeft, Inbox, ListTodo } from "lucide-react"
 import { Link, useParams } from "react-router"
 import WorkspaceLayout from "@/components/workspace/WorkspaceLayout"
 import type { WorkspaceNavItem } from "@/components/workspace/types"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import ProjectColumn from "@/components/project/ProjectColumn"
+import ProjectInvitesDialog from "@/components/project/ProjectInvitesDialog"
 import { useAuth } from "@/context/AuthContext"
 import { changeTaskStage, getProject, type ProjectStage } from "@/services/dashboard"
 
 const boardNavItems: WorkspaceNavItem[] = [
   { label: "Quadro", to: "#board", icon: ListTodo },
+  { label: "Meus convites", to: "/invites", icon: Inbox },
 ]
 
 export default function ProjectBoard() {
@@ -93,9 +95,14 @@ export default function ProjectBoard() {
           <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Não foi possível carregar este projeto.</CardContent></Card>
         ) : (
           <>
-            <p className="mb-1 text-sm text-muted-foreground">Quadro do projeto</p>
-            <h1 className="text-3xl font-semibold tracking-tight">{projectQuery.data?.name ?? "Projeto"}</h1>
-            {projectQuery.data?.description && <p className="mt-2 text-muted-foreground">{projectQuery.data.description}</p>}
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="mb-1 text-sm text-muted-foreground">Quadro do projeto</p>
+                <h1 className="text-3xl font-semibold tracking-tight">{projectQuery.data?.name ?? "Projeto"}</h1>
+                {projectQuery.data?.description && <p className="mt-2 text-muted-foreground">{projectQuery.data.description}</p>}
+              </div>
+              <ProjectInvitesDialog projectId={projectId} />
+            </div>
           </>
         )}
       </div>
@@ -118,7 +125,7 @@ export default function ProjectBoard() {
             onDragEnd={stopAutoScroll}
           >
             {stages.map((stage) => (
-              <ProjectColumn key={stage.id} stage={stage} onTaskDrop={handleDrop} />
+              <ProjectColumn key={stage.id} projectId={projectId} stage={stage} onTaskDrop={handleDrop} />
             ))}
           </section>
         )

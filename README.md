@@ -52,6 +52,7 @@ Os comandos abaixo partem da raiz do repositório.
    ALLOWED_ORIGIN=
    ALLOWED_METHOD=
    ALLOWED_HEADER=
+   GOOGLE_CLIENT_ID=
    ```
 
    Esses valores são apenas para desenvolvimento local; use credenciais seguras

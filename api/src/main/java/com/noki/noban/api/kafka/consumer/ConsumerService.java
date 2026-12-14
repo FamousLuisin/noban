@@ -25,7 +25,7 @@ public class ConsumerService {
         this.objectMapper = objectMapper;
     }
 
-    @KafkaListener(topics = "${topics.email.request.topic}", containerFactory = "welcomeEmailListenerContainerFactory", groupId = "email-consumer-group")
+    @KafkaListener(topics = "${topics.email.request.topic}", containerFactory = "welcomeEmailListenerContainerFactory", groupId = "email-request-consumer")
     @Transactional
     public void consumeWelcomeEmail(WelcomeEmail welcomeEmail) {
         UUID aggregateId = UUID.fromString(welcomeEmail.aggregateId());

@@ -35,3 +35,4 @@ build/
 ### keys ###
 */main/**/*.key
 */main/**/*.pem
+*/main/**/*.cert

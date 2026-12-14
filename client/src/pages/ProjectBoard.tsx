@@ -7,6 +7,7 @@ import WorkspaceLayout from "@/components/workspace/WorkspaceLayout"
 import type { WorkspaceNavItem } from "@/components/workspace/types"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import ProjectColumn from "@/components/project/ProjectColumn"
 import ProjectInvitesDialog from "@/components/project/ProjectInvitesDialog"
 import { useAuth } from "@/context/AuthContext"
@@ -90,7 +91,7 @@ export default function ProjectBoard() {
           <ArrowLeft /> Voltar aos projetos
         </Button>
         {projectQuery.isLoading ? (
-          <p className="text-sm text-muted-foreground">Carregando projeto…</p>
+          <div className="space-y-3" aria-label="Carregando projeto" aria-busy="true"><Skeleton className="h-4 w-28" /><Skeleton className="h-9 w-64" /><Skeleton className="h-4 w-80 max-w-full" /></div>
         ) : projectQuery.isError ? (
           <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Não foi possível carregar este projeto.</CardContent></Card>
         ) : (
@@ -109,6 +110,7 @@ export default function ProjectBoard() {
 
       {moveTaskMutation.isError && <p role="alert" className="mb-4 text-sm text-destructive">Não foi possível mover a tarefa. Tente novamente.</p>}
 
+      {projectQuery.isLoading && <BoardSkeleton />}
       {!projectQuery.isLoading && !projectQuery.isError && (
         stages.length === 0 ? (
           <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">Este projeto ainda não tem etapas.</CardContent></Card>
@@ -132,4 +134,13 @@ export default function ProjectBoard() {
       )}
     </WorkspaceLayout>
   )
+}
+
+function BoardSkeleton() {
+  return <section aria-label="Carregando etapas e tarefas" aria-busy="true" className="flex gap-4 overflow-hidden pb-4">
+    {[1, 2, 3, 4].map((key) => <div key={key} className="w-72 shrink-0 space-y-3 rounded-xl border bg-muted/40 p-3 sm:w-80">
+      <div className="flex items-center justify-between px-1"><Skeleton className="h-5 w-28" /><Skeleton className="size-6 rounded-full" /></div>
+      {[1, 2, 3].map((task) => <Card key={task}><CardContent className="space-y-3 p-4"><Skeleton className="h-4 w-4/5" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-2/3" /></CardContent></Card>)}
+    </div>)}
+  </section>
 }

@@ -29,7 +29,7 @@ public class UserController implements UserControllerDocs {
     @GetMapping("/me")
     public ResponseEntity<UserResponse> getCurrentUser() {
         CustomUserDetails user = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        UserResponse response = new UserResponse(user.getUser().getId(), user.getUser().getEmail(), user.getUser().getName());
+        UserResponse response = new UserResponse(user.getUser().getId(), user.getUser().getName(), user.getUser().getEmail());
         return ResponseEntity.ok(response);
     }
 

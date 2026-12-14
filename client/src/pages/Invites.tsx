@@ -1,16 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Check, Inbox, X } from "lucide-react"
+import { Check, Inbox, Settings, X } from "lucide-react"
 import { Link } from "react-router"
 import WorkspaceLayout from "@/components/workspace/WorkspaceLayout"
 import type { WorkspaceNavItem } from "@/components/workspace/types"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useAuth } from "@/context/AuthContext"
 import { acceptInvite, declineInvite, getMyInvites } from "@/services/dashboard"
 
 const invitesNavItems: WorkspaceNavItem[] = [
   { label: "Dashboard", to: "/dashboard", icon: Inbox },
   { label: "Meus convites", to: "/invites", icon: Inbox },
+  { label: "Minha conta", to: "/account", icon: Settings },
 ]
 
 export default function Invites() {
@@ -38,7 +40,7 @@ export default function Invites() {
       </header>
 
       {inviteAction.isError && <p role="alert" className="mb-4 text-sm text-destructive">Não foi possível atualizar o convite. Tente novamente.</p>}
-      {invitesQuery.isLoading ? <p className="py-10 text-center text-sm text-muted-foreground">Carregando convites…</p> : invitesQuery.isError ? <Card><CardContent className="py-8 text-center text-sm text-destructive">Não foi possível carregar seus convites.</CardContent></Card> : invites.length === 0 ? <Card className="border-dashed"><CardContent className="py-12 text-center text-sm text-muted-foreground">Você ainda não recebeu convites para projetos.</CardContent></Card> : (
+      {invitesQuery.isLoading ? <InviteCardsSkeleton /> : invitesQuery.isError ? <Card><CardContent className="py-8 text-center text-sm text-destructive">Não foi possível carregar seus convites.</CardContent></Card> : invites.length === 0 ? <Card className="border-dashed"><CardContent className="py-12 text-center text-sm text-muted-foreground">Você ainda não recebeu convites para projetos.</CardContent></Card> : (
         <div className="space-y-4">
           {invites.map((invite) => {
             const pending = invite.status === "PENDING"
@@ -65,4 +67,8 @@ export default function Invites() {
       )}
     </WorkspaceLayout>
   )
+}
+
+function InviteCardsSkeleton() {
+  return <div className="space-y-4" aria-label="Carregando convites" aria-busy="true">{[1, 2].map((key) => <Card key={key}><CardHeader className="flex-row items-start justify-between gap-4"><div className="w-full space-y-2"><Skeleton className="h-5 w-48" /><Skeleton className="h-4 w-64 max-w-full" /></div><Skeleton className="h-6 w-20 rounded-full" /></CardHeader><CardContent className="flex items-center justify-between gap-3"><Skeleton className="h-4 w-32" /><div className="flex gap-2"><Skeleton className="h-9 w-24" /><Skeleton className="h-9 w-24" /></div></CardContent></Card>)}</div>
 }

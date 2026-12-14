@@ -6,6 +6,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 interface AuthContextInterface {
     token: string | null
     name: string | null
+    updateName: (name: string) => void
     authRegister: () => UseMutationResult<AuthResponse, Error, RegisterDTO, unknown>
     authLogin: () => UseMutationResult<AuthResponse, Error, LoginDTO, unknown>
     logout: () => void
@@ -99,6 +100,11 @@ export const AuthProvider = ({ children }: PropsContext) => {
         return localStorage.getItem(TOKEN_KEY) !== null
     }
 
+    const updateName = (newName: string) => {
+        localStorage.setItem(NAME_KEY, newName)
+        setName(newName)
+    }
+
     const logout = () => {
         void api.get("/auth/logout").catch(() => undefined)
         localStorage.removeItem(TOKEN_KEY);
@@ -109,7 +115,7 @@ export const AuthProvider = ({ children }: PropsContext) => {
     }
 
     return (
-        <AuthContext.Provider value={{ token, name, authLogin, logout, isLoggedIn, authRegister }}>
+        <AuthContext.Provider value={{ token, name, updateName, authLogin, logout, isLoggedIn, authRegister }}>
             {isReady ? children : null}
         </AuthContext.Provider>
     )

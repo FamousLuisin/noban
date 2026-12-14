@@ -11,7 +11,7 @@ export const NAME_KEY = "NobanName"
 export const TOKEN_EXPIRY_KEY = "NobanTokenExpiry"
 
 export const api = axios.create({
-    baseURL: "http://localhost:8080",
+    baseURL: import.meta.env.VITE_API_URL || "http://localhost:8080",
     withCredentials: true,
     headers: {
         'Content-Type': 'application/json'

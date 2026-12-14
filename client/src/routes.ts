@@ -6,6 +6,7 @@ import Register from "./pages/Register"
 import Dashboard from "./pages/Dashboard"
 import ProjectBoard from "./pages/ProjectBoard"
 import Invites from "./pages/Invites"
+import Account from "./pages/Account"
 import { createElement } from "react"
 import { Navigate } from "react-router"
 import { useAuth } from "./context/AuthContext"
@@ -25,6 +26,11 @@ function ProtectedInvites() {
     return isLoggedIn() ? createElement(Invites) : createElement(Navigate, { to: "/login", replace: true })
 }
 
+function ProtectedAccount() {
+    const { isLoggedIn } = useAuth()
+    return isLoggedIn() ? createElement(Account) : createElement(Navigate, { to: "/login", replace: true })
+}
+
 const routes = createBrowserRouter([
     {
         path: "/",
@@ -41,6 +47,10 @@ const routes = createBrowserRouter([
     {
         path: "/invites",
         Component: ProtectedInvites
+    },
+    {
+        path: "/account",
+        Component: ProtectedAccount
     },
     {
         Component: LayoutAuth,

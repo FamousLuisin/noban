@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { Skeleton } from "@/components/ui/skeleton"
 import { inviteSchema, type InviteFormValues } from "@/schemas/InviteSchema"
 import { createProjectInvite, getProjectInvites } from "@/services/dashboard"
 
@@ -69,7 +70,7 @@ export default function ProjectInvitesDialog({ projectId }: ProjectInvitesDialog
           {open && <InviteForm projectId={projectId} />}
           <div className="space-y-3 border-t pt-4">
             <h3 className="text-sm font-semibold">Enviados</h3>
-            {invitesQuery.isLoading ? <p className="text-sm text-muted-foreground">Carregando convites…</p> : invitesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os convites. Você precisa ser administrador do projeto.</p> : invitesQuery.data?.invites.length ? invitesQuery.data.invites.map((invite) => (
+            {invitesQuery.isLoading ? <SentInvitesSkeleton /> : invitesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os convites. Você precisa ser administrador do projeto.</p> : invitesQuery.data?.invites.length ? invitesQuery.data.invites.map((invite) => (
               <Card key={invite.id} size="sm"><CardContent className="space-y-1 p-3"><div className="flex items-center justify-between gap-3"><p className="truncate text-sm font-medium">{invite.receiver}</p><span className="shrink-0 rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">{invite.status}</span></div><p className="text-xs text-muted-foreground">{invite.role === "ADMIN" ? "Administrador" : "Membro"} · {new Date(invite.sentAt).toLocaleDateString("pt-BR")}</p>{invite.message && <p className="text-sm text-muted-foreground">{invite.message}</p>}</CardContent></Card>
             )) : <p className="text-sm text-muted-foreground">Nenhum convite enviado para este projeto.</p>}
           </div>
@@ -77,4 +78,8 @@ export default function ProjectInvitesDialog({ projectId }: ProjectInvitesDialog
       </Dialog>
     </>
   )
+}
+
+function SentInvitesSkeleton() {
+  return <div className="space-y-3" aria-label="Carregando convites enviados" aria-busy="true">{[1, 2].map((key) => <Card key={key}><CardContent className="flex items-center justify-between gap-4 p-4"><div className="min-w-0 space-y-2"><Skeleton className="h-4 w-40" /><Skeleton className="h-3 w-52 max-w-full" /></div><Skeleton className="h-6 w-20 rounded-full" /></CardContent></Card>)}</div>
 }

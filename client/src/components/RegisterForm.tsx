@@ -143,7 +143,7 @@ export default function RegisterForm(){
                     }}
                 />
                 <div className="flex justify-end">
-                    <Field className="w-1/4 "><Button type="submit" form="register-form" className="cursor-pointer">Submit</Button></Field>
+                    <Field className="w-1/4 "><Button type="submit" form="register-form" className="cursor-pointer" disabled={registerMutation.isPending}>{registerMutation.isPending ? "Registrando..." : "Submit"}</Button></Field>
                 </div>
             </FieldGroup>
         </form>

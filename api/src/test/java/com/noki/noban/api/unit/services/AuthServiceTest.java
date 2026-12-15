@@ -2,6 +2,7 @@ package com.noki.noban.api.unit.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -26,6 +27,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import com.noki.noban.api.dto.internal.AuthResult;
 import com.noki.noban.api.dto.request.LoginRequest;
 import com.noki.noban.api.dto.request.RegisterRequest;
+import com.noki.noban.api.exceptions.ResourceNotFoundException;
 import com.noki.noban.api.kafka.producer.ProducerService;
 import com.noki.noban.api.mocks.RoleMock;
 import com.noki.noban.api.mocks.UserDetailsMock;
@@ -157,5 +159,24 @@ public class AuthServiceTest {
         assertEquals("refresh", result.refreshToken());
         assertEquals(900L, result.expiresIn());
         assertEquals("teste", result.name());
+    }
+
+    @Test
+    void login_withInvalidCredentialsPropagatesAuthenticationFailure() {
+        Mockito.when(authenticationManager.authenticate(any()))
+            .thenThrow(new org.springframework.security.authentication.BadCredentialsException("bad credentials"));
+
+        assertThrows(org.springframework.security.authentication.BadCredentialsException.class,
+            () -> authService.login(new LoginRequest("teste@email", "wrong")));
+        Mockito.verify(jwtService, times(0)).generateToken(anyString(), any());
+    }
+
+    @Test
+    void refreshToken_withUnknownUserThrowsNotFound() {
+        Mockito.when(jwtService.getSubject("token", TokenType.REFRESH)).thenReturn("missing@email");
+        Mockito.when(userRepository.findByEmail("missing@email")).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> authService.refreshToken("token"));
+        Mockito.verify(jwtService, times(0)).generateToken(anyString(), any());
     }
 }

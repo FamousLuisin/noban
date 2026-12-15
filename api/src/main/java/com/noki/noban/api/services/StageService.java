@@ -99,7 +99,7 @@ public class StageService {
         StageModel stage = stageRepository.findById(stageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Stage not found"));
 
-        if (stage.getProject() == null || !stage.getProject().getId().equals(projectUUID)) {
+        if (stage.getProject() == null || stage.getProject().getId() == null || !stage.getProject().getId().equals(projectUUID)) {
             throw new IllegalArgumentException("Stage does not belong to the specified project.");
         }
         
@@ -119,7 +119,7 @@ public class StageService {
         StageModel stage = stageRepository.findById(stageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Stage not found"));
 
-        if (stage.getProject() == null || !stage.getProject().getId().equals(projectUUID)) {
+        if (stage.getProject() == null || stage.getProject().getId() == null || !stage.getProject().getId().equals(projectUUID)) {
             throw new IllegalArgumentException("Stage does not belong to the specified project.");
         }
 

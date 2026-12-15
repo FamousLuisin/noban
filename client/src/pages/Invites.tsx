@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Check, Inbox, Settings, X } from "lucide-react"
+import { ArrowLeft, Check, Inbox, Settings, X } from "lucide-react"
 import { Link } from "react-router"
 import WorkspaceLayout from "@/components/workspace/WorkspaceLayout"
 import type { WorkspaceNavItem } from "@/components/workspace/types"
@@ -33,7 +33,7 @@ export default function Invites() {
   return (
     <WorkspaceLayout userName={name} navItems={invitesNavItems} activeItem="Meus convites" workspaceLabel="Convites" contentId="invites">
       <header className="mb-8">
-        <Button variant="ghost" size="sm" className="mb-4" render={<Link to="/dashboard" />}>Voltar ao dashboard</Button>
+        <Button variant="ghost" size="sm" className="mb-4" render={<Link to="/dashboard" />}><ArrowLeft /> Voltar ao dashboard</Button>
         <p className="mb-1 text-sm text-muted-foreground">Sua caixa de entrada</p>
         <h1 className="text-3xl font-semibold tracking-tight">Convites de projetos</h1>
         <p className="mt-2 text-muted-foreground">Veja os convites recebidos e escolha se deseja participar.</p>

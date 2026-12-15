@@ -10,8 +10,11 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import ProjectColumn from "@/components/project/ProjectColumn"
 import ProjectInvitesDialog from "@/components/project/ProjectInvitesDialog"
+import ProjectSettingsDialog from "@/components/project/ProjectSettingsDialog"
+import ProjectUsersDialog from "@/components/project/ProjectUsersDialog"
+import StageDialog from "@/components/project/StageDialog"
 import { useAuth } from "@/context/AuthContext"
-import { changeTaskStage, getProject, type ProjectStage } from "@/services/dashboard"
+import { changeTaskStage, getProject, reorderStages, type ProjectStage } from "@/services/dashboard"
 
 const boardNavItems: WorkspaceNavItem[] = [
   { label: "Quadro", to: "#board", icon: ListTodo },
@@ -32,6 +35,10 @@ export default function ProjectBoard() {
   })
   const moveTaskMutation = useMutation({
     mutationFn: ({ taskId, stageId }: { taskId: string; stageId: number }) => changeTaskStage(projectId, taskId, stageId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["project", projectId] }),
+  })
+  const reorderStagesMutation = useMutation({
+    mutationFn: (stageIds: number[]) => reorderStages(projectId, stageIds),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["project", projectId] }),
   })
 
@@ -83,6 +90,15 @@ export default function ProjectBoard() {
     const currentStage = stages.find((column) => column.tasks.some((task) => task.id === taskId))
     if (currentStage?.id !== stage.id) moveTaskMutation.mutate({ taskId, stageId: stage.id })
   }
+  const handleMoveStage = (stageId: number, direction: -1 | 1) => {
+    if (reorderStagesMutation.isPending) return
+    const currentIndex = stages.findIndex((stage) => stage.id === stageId)
+    const nextIndex = currentIndex + direction
+    if (currentIndex < 0 || nextIndex < 0 || nextIndex >= stages.length) return
+    const orderedStages = [...stages]
+    ;[orderedStages[currentIndex], orderedStages[nextIndex]] = [orderedStages[nextIndex], orderedStages[currentIndex]]
+    reorderStagesMutation.mutate(orderedStages.map((stage) => stage.id))
+  }
 
   return (
     <WorkspaceLayout userName={name} navItems={boardNavItems} activeItem="Quadro" contentId="board">
@@ -102,17 +118,24 @@ export default function ProjectBoard() {
                 <h1 className="text-3xl font-semibold tracking-tight">{projectQuery.data?.name ?? "Projeto"}</h1>
                 {projectQuery.data?.description && <p className="mt-2 text-muted-foreground">{projectQuery.data.description}</p>}
               </div>
-              <ProjectInvitesDialog projectId={projectId} />
+              <div className="flex flex-wrap gap-2">
+                <ProjectUsersDialog projectId={projectId} />
+                <ProjectInvitesDialog projectId={projectId} />
+                {projectQuery.data?.id && <ProjectSettingsDialog projectId={projectId} name={projectQuery.data.name ?? ""} description={projectQuery.data.description ?? null} />}
+              </div>
             </div>
           </>
         )}
       </div>
 
       {moveTaskMutation.isError && <p role="alert" className="mb-4 text-sm text-destructive">Não foi possível mover a tarefa. Tente novamente.</p>}
+      {reorderStagesMutation.isError && <p role="alert" className="mb-4 text-sm text-destructive">Não foi possível reordenar as etapas. Tente novamente.</p>}
 
       {projectQuery.isLoading && <BoardSkeleton />}
       {!projectQuery.isLoading && !projectQuery.isError && (
-        stages.length === 0 ? (
+        <>
+          <div className="mb-4 flex justify-end"><StageDialog projectId={projectId} /></div>
+          {stages.length === 0 ? (
           <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">Este projeto ainda não tem etapas.</CardContent></Card>
         ) : (
           <section
@@ -126,11 +149,12 @@ export default function ProjectBoard() {
             }}
             onDragEnd={stopAutoScroll}
           >
-            {stages.map((stage) => (
-              <ProjectColumn key={stage.id} projectId={projectId} stage={stage} onTaskDrop={handleDrop} />
+            {stages.map((stage, index) => (
+              <ProjectColumn key={stage.id} projectId={projectId} stage={stage} onTaskDrop={handleDrop} index={index} totalStages={stages.length} onMoveStage={handleMoveStage} />
             ))}
           </section>
-        )
+        )}
+        </>
       )}
     </WorkspaceLayout>
   )

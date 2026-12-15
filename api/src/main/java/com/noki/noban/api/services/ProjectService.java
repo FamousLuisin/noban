@@ -139,7 +139,7 @@ public class ProjectService {
                 taskModel.getId(), 
                 taskModel.getTitle(), 
                 taskModel.getDescription(), taskModel.getPriority().name(), 
-                taskModel.getCreatedBy().getEmail(), 
+                taskModel.getCreatedBy() != null ? taskModel.getCreatedBy().getEmail() : null,
                 taskModel.getAssignedTo() != null ? taskModel.getAssignedTo().getEmail() : null
             );
             

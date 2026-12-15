@@ -6,7 +6,7 @@ export type ProjectStage = { id: number; name: string; position: number; tasks: 
 export type ProjectDetails = { id?: string; name?: string; description?: string; stages: ProjectStage[] }
 export type ProjectListResponse = { listProjects: Project[]; totalElements: number }
 export type ProjectUser = { id: string; name: string; email: string; role: string }
-export type ProjectUsersResponse = { users: ProjectUser[] }
+export type ProjectUsersResponse = { users: (ProjectUser & { joinedAt?: string })[]; totalElements?: number; totalPages?: number; hasNext?: boolean }
 export type Invite = {
   id: number
   project: string
@@ -28,6 +28,27 @@ export async function getProjects() {
 export async function createProject(project: { name: string; description: string }) {
   const response = await api.post("/api/projects", project)
   return response.data
+}
+
+export async function updateProject(projectId: string, project: { name: string; description: string }) {
+  const response = await api.put(`/api/projects/${projectId}`, project)
+  return response.data
+}
+
+export async function deleteProject(projectId: string) {
+  await api.delete(`/api/projects/${projectId}`)
+}
+
+export async function createStage(projectId: string, name: string) {
+  await api.post(`/api/projects/${projectId}/stages`, { name })
+}
+
+export async function updateStage(projectId: string, stageId: number, name: string) {
+  await api.put(`/api/projects/${projectId}/stages/${stageId}`, { name })
+}
+
+export async function reorderStages(projectId: string, stageIds: number[]) {
+  await api.patch(`/api/projects/${projectId}/stages/order`, { stageIds })
 }
 
 export async function getProjectDetails(projects: Project[]): Promise<DetailedProject[]> {

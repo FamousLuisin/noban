@@ -65,7 +65,8 @@ public class TaskService {
         taskRepository.save(task);
 
         return new TaskResponse(task.getId(), task.getTitle(), task.getDescription(), task.getPriority().name(), 
-                task.getCreatedBy().getEmail(), task.getAssignedTo() != null ? task.getAssignedTo().getEmail() : null);
+                task.getCreatedBy() != null ? task.getCreatedBy().getEmail() : null,
+                task.getAssignedTo() != null ? task.getAssignedTo().getEmail() : null);
     }
 
     @Transactional 
@@ -107,7 +108,8 @@ public class TaskService {
         taskRepository.save(task);
 
         return new TaskResponse(task.getId(), task.getTitle(), task.getDescription(), task.getPriority().name(), 
-                task.getCreatedBy().getEmail(), task.getAssignedTo() != null ? task.getAssignedTo().getEmail() : null);
+                task.getCreatedBy() != null ? task.getCreatedBy().getEmail() : null,
+                task.getAssignedTo() != null ? task.getAssignedTo().getEmail() : null);
     }
 
     @Transactional

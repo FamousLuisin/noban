@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.noki.noban.api.models.OutboxModel;
 import com.noki.noban.api.repository.OutboxRepository;
-import com.noki.noban.api.dto.internal.WelcomeEmail;
+import com.noki.noban.api.dto.internal.EmailRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Component
@@ -37,8 +37,8 @@ public class OutboxWorker {
     @Transactional
     public void publish(OutboxModel event) {
         try {
-            WelcomeEmail payload = objectMapper.treeToValue(event.getPayload(), WelcomeEmail.class);
-            WelcomeEmail email = new WelcomeEmail(payload.subject(), payload.name(),
+            EmailRequest payload = objectMapper.treeToValue(event.getPayload(), EmailRequest.class);
+            EmailRequest email = new EmailRequest(payload.type(), payload.to(), payload.name(), payload.resetUrl(),
                     event.getAggregateId().toString(), event.getId().toString());
             kafkaTemplate.send(emailTopic, event.getId().toString(), email).get();
             event.setStatus("PUBLISHED");

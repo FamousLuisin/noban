@@ -6,6 +6,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import com.noki.noban.api.dto.request.LoginRequest;
 import com.noki.noban.api.dto.request.RegisterRequest;
+import com.noki.noban.api.dto.request.ForgotPasswordRequest;
+import com.noki.noban.api.dto.request.ResetPasswordRequest;
 import com.noki.noban.api.dto.response.JwtResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,4 +36,11 @@ public interface AuthControllerDocs {
         summary = "Encerrar sessão", 
         description = "Remove o cookie refreshToken do cliente.")
     ResponseEntity<?> logout(@CookieValue(name = "refreshToken", required = true) String token);
+
+    @Operation(summary = "Solicitar redefinição de senha",
+        description = "Envia um link de redefinição quando o e-mail informado pertence a uma conta.")
+    ResponseEntity<Void> forgotPassword(@RequestBody @Valid ForgotPasswordRequest request);
+
+    @Operation(summary = "Redefinir senha", description = "Redefine a senha usando um token válido de uso único.")
+    ResponseEntity<Void> resetPassword(@RequestBody @Valid ResetPasswordRequest request);
 }

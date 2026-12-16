@@ -15,28 +15,28 @@ import org.springframework.kafka.support.serializer.JsonDeserializer;
 import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
 import org.springframework.boot.ssl.SslBundles;
 
-import com.noki.noban.api.dto.internal.WelcomeEmail;
+import com.noki.noban.api.dto.internal.EmailRequest;
 
 @Configuration 
 public class KafkaConsumerConfig {
 
     @Bean
-    public ConsumerFactory<String, WelcomeEmail> welcomeEmailConsumerFactory(
+    public ConsumerFactory<String, EmailRequest> welcomeEmailConsumerFactory(
             KafkaProperties kafkaProperties, SslBundles sslBundles) {
         Map<String, Object> props = kafkaProperties.buildConsumerProperties(sslBundles);
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class);
         props.put(JsonDeserializer.TRUSTED_PACKAGES, "com.noki.noban.api.dto.internal");
-        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, WelcomeEmail.class.getName());
+        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, EmailRequest.class.getName());
         props.put(JsonDeserializer.USE_TYPE_INFO_HEADERS, false);
         return new DefaultKafkaConsumerFactory<>(props);
     }
 
     @Bean
-    KafkaListenerContainerFactory<ConcurrentMessageListenerContainer<String, WelcomeEmail>>
+    KafkaListenerContainerFactory<ConcurrentMessageListenerContainer<String, EmailRequest>>
             welcomeEmailListenerContainerFactory(
-                    ConsumerFactory<String, WelcomeEmail> welcomeEmailConsumerFactory) {
-        var factory = new ConcurrentKafkaListenerContainerFactory<String, WelcomeEmail>();
+                    ConsumerFactory<String, EmailRequest> welcomeEmailConsumerFactory) {
+        var factory = new ConcurrentKafkaListenerContainerFactory<String, EmailRequest>();
         factory.setConsumerFactory(welcomeEmailConsumerFactory);
         return factory;
     }

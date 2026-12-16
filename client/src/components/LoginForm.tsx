@@ -58,7 +58,7 @@ export default function LoginForm(){
                                     onChange={(e) => field.handleChange(e.target.value)}
                                     aria-invalid={isInvalid}
                                     placeholder="digit your email here..."
-                                    autoComplete="off"
+                                    autoComplete="on"
                                     required
                                 />
                                 {isInvalid && (
@@ -114,6 +114,11 @@ export default function LoginForm(){
                         )
                     }}
                 />
+                <div className="flex justify-end -mt-2">
+                    <a href="/forgot-password" className="text-sm text-primary underline-offset-4 hover:underline">
+                        Esqueceu sua senha?
+                    </a>
+                </div>
                 <div className="flex justify-end">
                     <Field className="w-1/4 ">
                         <Button type="submit" form="login-form" className="cursor-pointer" disabled={loginMutation.isPending}>

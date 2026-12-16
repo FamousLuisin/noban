@@ -29,8 +29,21 @@ public class ProducerService {
 
     public void sendWelcomeEmail(String to, String name) {
         ObjectNode payload = objectMapper.createObjectNode();
-        payload.put("subject", to);
+        payload.put("type", "WELCOME");
+        payload.put("to", to);
         payload.put("name", name);
+        saveEmailEvent(payload);
+    }
+
+    public void sendPasswordResetEmail(String to, String resetUrl) {
+        ObjectNode payload = objectMapper.createObjectNode();
+        payload.put("type", "PASSWORD_RESET");
+        payload.put("to", to);
+        payload.put("resetUrl", resetUrl);
+        saveEmailEvent(payload);
+    }
+
+    private void saveEmailEvent(ObjectNode payload) {
         UUID aggregateId = UUID.randomUUID();
         OutboxModel event = new OutboxModel();
         event.setEventType("email-request");

@@ -10,14 +10,18 @@ import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.noki.noban.api.controller.docs.AuthControllerDocs;
 import com.noki.noban.api.dto.internal.AuthResult;
 import com.noki.noban.api.dto.request.LoginRequest;
 import com.noki.noban.api.dto.request.RegisterRequest;
+import com.noki.noban.api.dto.request.ForgotPasswordRequest;
+import com.noki.noban.api.dto.request.ResetPasswordRequest;
 import com.noki.noban.api.dto.response.JwtResponse;
 import com.noki.noban.api.services.AuthService;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/auth")
@@ -79,6 +83,7 @@ public class AuthController implements AuthControllerDocs {
             .maxAge(0)
             .httpOnly(true)
             .secure(secure)
+            .sameSite(secure ? "None" : "Lax")
             .path("/")
             .build();
 
@@ -88,12 +93,24 @@ public class AuthController implements AuthControllerDocs {
             .build();
     }
 
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Void> forgotPassword(@RequestBody @Valid ForgotPasswordRequest request) {
+        authService.requestPasswordReset(request.email());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Void> resetPassword(@RequestBody @Valid ResetPasswordRequest request) {
+        authService.resetPassword(request);
+        return ResponseEntity.noContent().build();
+    }
+
     private ResponseCookie generateRefreshCookie(String refreshToken){  
         return ResponseCookie.from("refreshToken", refreshToken)
             .maxAge(Duration.ofDays(0).plusMillis(refreshExpirationTime))
             .httpOnly(true)
             .secure(secure)
-            .sameSite("Lax")
+            .sameSite(secure ? "None" : "Lax")
             .path("/")
             .build();
     }

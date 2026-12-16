@@ -49,7 +49,9 @@ Os comandos abaixo partem da raiz do repositório.
    JWT_ISSUER=
    JWT_ACCESS_EXPIRATION_TIME=
    JWT_REFRESH_EXPIRATION_TIME=
-   ALLOWED_ORIGIN=
+   JWT_SECURE=false
+   ORIGIN=http://localhost:8081,http://localhost:5173
+   FRONTEND_URL=http://localhost:5173
    ALLOWED_METHOD=
    ALLOWED_HEADER=
    GOOGLE_CLIENT_ID=

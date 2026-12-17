@@ -1,4 +1,16 @@
 spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:}
+            client-secret: ${GOOGLE_CLIENT_SECRET:}
+            scope: openid,profile,email
+          github:
+            client-id: ${GITHUB_CLIENT_ID:}
+            client-secret: ${GITHUB_CLIENT_SECRET:}
+            scope: read:user,user:email
   application:
     name: noban
     version: ${NOBAN_VERSION:latest}
@@ -14,20 +26,6 @@ spring:
     properties:
       hibernate:
         "[format_sql]": true
-  mail:
-    host: ${MAIL_HOST:smtp.gmail.com}
-    port: ${MAIL_PORT:587}
-    username: ${MAIL_USERNAME}
-    password: ${MAIL_PASSWORD}
-    properties:
-      mail:
-        smtp:
-          auth: true
-          connectiontimeout: 10000
-          timeout: 10000
-          writetimeout: 10000
-          starttls:
-            enable: true
   kafka:
     bootstrap-servers: ${BOOTSTRAP_SERVERS}
     properties:
@@ -37,7 +35,11 @@ spring:
     ssl:
       trust-store-type: PEM
       trust-store-location: ${KAFKA_TRUSTSTORE_LOCATION}
-      
+
+logging:
+  level: 
+    root: ${LOGGING_LEVEL_ROOT:INFO}
+        
   
 springdoc:
   swagger-ui:
@@ -46,10 +48,13 @@ springdoc:
   api-docs:
     enabled: true
 
+brevo:
+  api-key: ${BREVO_API_KEY:}
+
 email:
-  attachment:
-    path:
-      logo: ${EMAIL_ATTACHMENT_PATH_LOGO:../client/src/assets/AuthWallpaperMinimalistc.jpg}
+  from:
+    address: ${EMAIL_FROM_ADDRESS:}
+    name: ${EMAIL_FROM_NAME:Noban}
 
 app:
   frontend-url: ${FRONTEND_URL:http://localhost:5173}

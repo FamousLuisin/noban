@@ -24,6 +24,7 @@ import com.noki.noban.api.dto.request.RegisterRequest;
 import com.noki.noban.api.dto.response.JwtResponse;
 import com.noki.noban.api.exceptions.ExceptionResponse;
 import com.noki.noban.api.repository.UserRepository;
+import com.noki.noban.api.repository.OAuthLoginCodeRepository;
 import com.noki.noban.api.security.jwt.JwtService;
 import com.noki.noban.api.services.AuthService;
 
@@ -45,6 +46,9 @@ public class AuthControllerTest {
 
     @MockitoBean
     private UserRepository userRepository;
+
+    @MockitoBean
+    private OAuthLoginCodeRepository oauthLoginCodeRepository;
 
     @MockitoBean
     private AuthService authService;

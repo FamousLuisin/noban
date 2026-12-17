@@ -22,6 +22,16 @@ import com.noki.noban.api.dto.request.ResetPasswordRequest;
 import com.noki.noban.api.dto.response.JwtResponse;
 import com.noki.noban.api.services.AuthService;
 import jakarta.validation.Valid;
+import org.springframework.transaction.annotation.Transactional;
+import java.security.MessageDigest;
+import java.nio.charset.StandardCharsets;
+import java.util.HexFormat;
+import java.util.Map;
+
+import com.noki.noban.api.security.jwt.JwtService;
+import com.noki.noban.api.security.jwt.TokenType;
+import com.noki.noban.api.repository.OAuthLoginCodeRepository;
+import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/auth")
@@ -30,14 +40,19 @@ public class AuthController implements AuthControllerDocs {
     private final AuthService authService;
     private final Long refreshExpirationTime;
     private final Boolean secure;
+    private final JwtService jwtService;
+    private final OAuthLoginCodeRepository oauthLoginCodeRepository;
 
     public AuthController(AuthService authService,
             @Value("${jwt.refresh-expiration-time}")Long refreshExpirationTime,
-            @Value("${jwt.secure}")Boolean secure
+            @Value("${jwt.secure}")Boolean secure,
+            JwtService jwtService, OAuthLoginCodeRepository oauthLoginCodeRepository
     ) {
         this.authService = authService;
         this.refreshExpirationTime = refreshExpirationTime;
         this.secure = secure;
+        this.jwtService = jwtService;
+        this.oauthLoginCodeRepository = oauthLoginCodeRepository;
     }
 
     @PostMapping("/register")
@@ -97,6 +112,23 @@ public class AuthController implements AuthControllerDocs {
     public ResponseEntity<Void> forgotPassword(@RequestBody @Valid ForgotPasswordRequest request) {
         authService.requestPasswordReset(request.email());
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/oauth/exchange")
+    @Transactional
+    public ResponseEntity<JwtResponse> exchangeOAuthCode(@RequestBody Map<String, String> body) throws Exception {
+        String code = body.get("code");
+        if (code == null || code.isBlank()) return ResponseEntity.badRequest().build();
+        String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(code.getBytes(StandardCharsets.UTF_8)));
+        var loginCode = oauthLoginCodeRepository.findValidForUpdate(hash, LocalDateTime.now()).orElse(null);
+        if (loginCode == null) return ResponseEntity.status(401).build();
+        var user = loginCode.getUser();
+        oauthLoginCodeRepository.delete(loginCode);
+        var result = new AuthResult(jwtService.generateToken(user.getEmail(), TokenType.ACCESS),
+                jwtService.generateToken(user.getEmail(), TokenType.REFRESH), jwtService.getAccessExpiresIn(), user.getName());
+        ResponseCookie cookie = generateRefreshCookie(result.refreshToken());
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(new JwtResponse(result.accessToken(), result.expiresIn(), result.name()));
     }
 
     @PostMapping("/reset-password")

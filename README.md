@@ -52,10 +52,23 @@ Os comandos abaixo partem da raiz do repositório.
    JWT_SECURE=false
    ORIGIN=http://localhost:8081,http://localhost:5173
    FRONTEND_URL=http://localhost:5173
+   GOOGLE_CLIENT_ID=
+   GOOGLE_CLIENT_SECRET=
+   GITHUB_CLIENT_ID=
+   GITHUB_CLIENT_SECRET=
+   BREVO_API_KEY=
+   EMAIL_FROM_ADDRESS=
+   EMAIL_FROM_NAME=Noban
    ALLOWED_METHOD=
    ALLOWED_HEADER=
-   GOOGLE_CLIENT_ID=
    ```
+
+   Configure `BREVO_API_KEY` com uma chave da API Brevo (não a senha SMTP) e
+   `EMAIL_FROM_ADDRESS` com o mesmo endereço que você validou como remetente
+   na sua conta Brevo. A aplicação exige esse valor ao iniciar. Esses
+   valores são usados pelo envio de emails transacionais.
+
+   Configure os provedores OAuth usando o callback `http://localhost:8080/login/oauth2/code/google` no Google e `http://localhost:8080/login/oauth2/code/github` no GitHub. Para produção, substitua `localhost` pela URL pública da API.
 
    Esses valores são apenas para desenvolvimento local; use credenciais seguras
    em outros ambientes. O arquivo `.env` não é carregado automaticamente pelo

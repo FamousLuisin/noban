@@ -2,6 +2,18 @@ spring:
   application:
     name: noban
     version: ${NOBAN_VERSION:latest}
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: test-google-client
+            client-secret: test-google-secret
+            scope: openid,profile,email
+          github:
+            client-id: test-github-client
+            client-secret: test-github-secret
+            scope: read:user,user:email
   jpa:
     hibernate:
       ddl-auto: none
@@ -22,6 +34,9 @@ email:
   from:
     address: test@noban.local
     name: Noban
+
+app:
+  frontend-url: http://localhost:5173
 
 jwt:
   private-key: ${JWT_PRIVATE_KEY:classpath:private.pem}

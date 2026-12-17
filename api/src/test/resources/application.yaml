@@ -10,21 +10,18 @@ spring:
     properties:
       hibernate:
         "[format_sql]": true
-  mail:
-    host: localhost
-    port: 1025
-    username: test@noban.local
-    password: test
-
 topics:
   email:
     request:
       topic: email-request
 
+brevo:
+  api-key: test-api-key
+
 email:
-  attachment:
-    path:
-      logo: ${EMAIL_ATTACHMENT_PATH_LOGO:../client/src/assets/AuthWallpaperMinimalistc.jpg}
+  from:
+    address: test@noban.local
+    name: Noban
 
 jwt:
   private-key: ${JWT_PRIVATE_KEY:classpath:private.pem}

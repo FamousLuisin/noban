@@ -17,6 +17,7 @@ export default function Header(){
             <ul className="flex gap-2 justify-center items-center max-sm:hidden">
                 <li><Button variant="link" className="text-primary-text text-md"><a href="#about">Sobre</a></Button></li>
                 <li><Button variant="link" className="text-primary-text text-md"><a href="#details">Detalhes</a></Button></li>
+                <li><Button variant="link" className="text-primary-text text-md"><a href="#how-it-works">Como funciona</a></Button></li>
             </ul>
             <div className="flex justify-end items-center gap-2">
                 <ModeToggle />

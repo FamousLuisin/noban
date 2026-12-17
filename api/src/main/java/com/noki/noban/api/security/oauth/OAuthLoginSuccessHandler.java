@@ -31,6 +31,7 @@ import com.noki.noban.api.repository.OAuthIdentityRepository;
 import com.noki.noban.api.repository.OAuthLoginCodeRepository;
 import com.noki.noban.api.models.OAuthIdentityModel;
 import com.noki.noban.api.models.OAuthLoginCodeModel;
+import com.noki.noban.api.kafka.producer.ProducerService;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,18 +44,21 @@ public class OAuthLoginSuccessHandler implements AuthenticationSuccessHandler {
     private final OAuthIdentityRepository identities;
     private final OAuthLoginCodeRepository loginCodes;
     private final OAuth2AuthorizedClientService authorizedClients;
+    private final ProducerService producerService;
     private final String frontendUrl;
     private final SecureRandom random = new SecureRandom();
 
     public OAuthLoginSuccessHandler(UserRepository users, RoleRepository roles,
             OAuthIdentityRepository identities, OAuthLoginCodeRepository loginCodes,
             OAuth2AuthorizedClientService authorizedClients,
+            ProducerService producerService,
             @Value("${app.frontend-url}") String frontendUrl) {
         this.users = users;
         this.roles = roles;
         this.identities = identities;
         this.loginCodes = loginCodes;
         this.authorizedClients = authorizedClients;
+        this.producerService = producerService;
         this.frontendUrl = frontendUrl;
     }
 
@@ -99,11 +103,13 @@ public class OAuthLoginSuccessHandler implements AuthenticationSuccessHandler {
 
         UserModel user = identities.findByProviderAndProviderSubject(provider, subject)
                 .map(OAuthIdentityModel::getUser).orElse(null);
+        boolean created = false;
         if (user == null) {
             user = users.findByEmail(email).orElse(null);
             if (user == null) {
                 user = users.save(new UserModel(name == null ? email : name, email, null,
                         List.of(roles.findByName(RoleModel.RoleType.ROLE_USER))));
+                created = true;
             }
             try {
                 identities.saveAndFlush(new OAuthIdentityModel(user, provider, subject));
@@ -111,6 +117,9 @@ public class OAuthLoginSuccessHandler implements AuthenticationSuccessHandler {
                 response.sendError(409, "This account is already linked to another provider identity");
                 return;
             }
+        }
+        if (created) {
+            producerService.sendWelcomeEmail(user.getEmail(), user.getName());
         }
 
         byte[] bytes = new byte[32]; random.nextBytes(bytes);

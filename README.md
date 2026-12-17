@@ -56,9 +56,17 @@ Os comandos abaixo partem da raiz do repositório.
    GOOGLE_CLIENT_SECRET=
    GITHUB_CLIENT_ID=
    GITHUB_CLIENT_SECRET=
+   BREVO_API_KEY=
+   EMAIL_FROM_ADDRESS=
+   EMAIL_FROM_NAME=Noban
    ALLOWED_METHOD=
    ALLOWED_HEADER=
    ```
+
+   Configure `BREVO_API_KEY` com uma chave da API Brevo (não a senha SMTP) e
+   `EMAIL_FROM_ADDRESS` com o mesmo endereço que você validou como remetente
+   na sua conta Brevo. A aplicação exige esse valor ao iniciar. Esses
+   valores são usados pelo envio de emails transacionais.
 
    Configure os provedores OAuth usando o callback `http://localhost:8080/login/oauth2/code/google` no Google e `http://localhost:8080/login/oauth2/code/github` no GitHub. Para produção, substitua `localhost` pela URL pública da API.
 

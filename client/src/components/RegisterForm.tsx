@@ -9,6 +9,7 @@ import { Button } from "./ui/button"
 import type { RegisterDTO } from "@/types/AuthType"
 import { useAuth } from "@/context/AuthContext"
 import { useNavigate } from "react-router"
+import OAuthButtons from "./OAuthButtons"
 
 export default function RegisterForm(){
     const [showPassword, setShowPassword] = useState<Boolean>(false)
@@ -32,6 +33,7 @@ export default function RegisterForm(){
     })
     
     return (
+        <div className="flex flex-col gap-4">
         <form 
             id="register-form"
             onSubmit={(e) => {
@@ -143,9 +145,11 @@ export default function RegisterForm(){
                     }}
                 />
                 <div className="flex justify-end">
-                    <Field className="w-1/4 "><Button type="submit" form="register-form" className="cursor-pointer" disabled={registerMutation.isPending}>{registerMutation.isPending ? "Registrando..." : "Submit"}</Button></Field>
+                    <Field><Button type="submit" form="register-form" className="cursor-pointer" disabled={registerMutation.isPending}>{registerMutation.isPending ? "Registrando..." : "Submit"}</Button></Field>
                 </div>
             </FieldGroup>
         </form>
+        <OAuthButtons />
+        </div>
     )
 }

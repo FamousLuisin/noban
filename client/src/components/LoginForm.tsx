@@ -9,6 +9,7 @@ import { Button } from "./ui/button"
 import type { LoginDTO } from "@/types/AuthType"
 import { useAuth } from "@/context/AuthContext"
 import { useNavigate } from "react-router"
+import OAuthButtons from "./OAuthButtons"
 
 export default function LoginForm(){
     const [showPassword, setShowPassword] = useState<boolean>(false)
@@ -31,6 +32,7 @@ export default function LoginForm(){
     })
     
     return (
+        <div className="flex flex-col gap-4">
         <form 
             id="login-form"
             onSubmit={(e) => {
@@ -120,7 +122,7 @@ export default function LoginForm(){
                     </a>
                 </div>
                 <div className="flex justify-end">
-                    <Field className="w-1/4 ">
+                    <Field>
                         <Button type="submit" form="login-form" className="cursor-pointer" disabled={loginMutation.isPending}>
                             {loginMutation.isPending ? "Entrando..." : "Submit"}
                         </Button>
@@ -135,5 +137,7 @@ export default function LoginForm(){
                 </div>
             )}
         </form>
+        <OAuthButtons />
+        </div>
     )
 }

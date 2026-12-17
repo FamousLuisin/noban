@@ -52,10 +52,15 @@ Os comandos abaixo partem da raiz do repositório.
    JWT_SECURE=false
    ORIGIN=http://localhost:8081,http://localhost:5173
    FRONTEND_URL=http://localhost:5173
+   GOOGLE_CLIENT_ID=
+   GOOGLE_CLIENT_SECRET=
+   GITHUB_CLIENT_ID=
+   GITHUB_CLIENT_SECRET=
    ALLOWED_METHOD=
    ALLOWED_HEADER=
-   GOOGLE_CLIENT_ID=
    ```
+
+   Configure os provedores OAuth usando o callback `http://localhost:8080/login/oauth2/code/google` no Google e `http://localhost:8080/login/oauth2/code/github` no GitHub. Para produção, substitua `localhost` pela URL pública da API.
 
    Esses valores são apenas para desenvolvimento local; use credenciais seguras
    em outros ambientes. O arquivo `.env` não é carregado automaticamente pelo

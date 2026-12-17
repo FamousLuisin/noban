@@ -9,6 +9,7 @@ import Dashboard from "./pages/Dashboard"
 import ProjectBoard from "./pages/ProjectBoard"
 import Invites from "./pages/Invites"
 import Account from "./pages/Account"
+import OAuthCallback from "./pages/OAuthCallback"
 import { createElement } from "react"
 import { Navigate } from "react-router"
 import { useAuth } from "./context/AuthContext"
@@ -57,6 +58,9 @@ const routes = createBrowserRouter([
     {
         Component: LayoutAuth,
         children: [{
+            path: "/oauth/callback",
+            Component: OAuthCallback
+        }, {
             path: "/login",
             Component: Login
         },

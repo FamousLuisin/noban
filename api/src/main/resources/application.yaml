@@ -51,6 +51,9 @@ email:
     path:
       logo: ${EMAIL_ATTACHMENT_PATH_LOGO:../client/src/assets/AuthWallpaperMinimalistc.jpg}
 
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+
 topics:
   email:
     request:

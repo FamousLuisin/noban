@@ -3,6 +3,8 @@ import App from "./pages/App"
 import LayoutAuth from "./components/LayoutAuth"
 import Login from "./pages/Login"
 import Register from "./pages/Register"
+import ForgotPassword from "./pages/ForgotPassword"
+import ResetPassword from "./pages/ResetPassword"
 import Dashboard from "./pages/Dashboard"
 import ProjectBoard from "./pages/ProjectBoard"
 import Invites from "./pages/Invites"
@@ -61,6 +63,14 @@ const routes = createBrowserRouter([
         {
             path: "/register",
             Component: Register
+        },
+        {
+            path: "/forgot-password",
+            Component: ForgotPassword
+        },
+        {
+            path: "/reset-password",
+            Component: ResetPassword
         }
     ]
     }

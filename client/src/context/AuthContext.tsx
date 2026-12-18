@@ -1,4 +1,4 @@
-import { api, NAME_KEY, TOKEN_EXPIRY_KEY, TOKEN_KEY } from "@/services/api";
+import { api, AUTH_UPDATED_EVENT, NAME_KEY, refreshAccessToken, TOKEN_EXPIRY_KEY, TOKEN_KEY } from "@/services/api";
 import type { LoginDTO, AuthResponse, RegisterDTO } from "@/types/AuthType";
 import { useMutation, type UseMutationResult } from "@tanstack/react-query";
 import React, { createContext, useContext, useEffect, useState } from "react";
@@ -35,6 +35,16 @@ export const AuthProvider = ({ children }: PropsContext) => {
     }, [])
 
     useEffect(() => {
+        const syncAuth = () => {
+            setToken(localStorage.getItem(TOKEN_KEY))
+            setName(localStorage.getItem(NAME_KEY))
+        }
+
+        window.addEventListener(AUTH_UPDATED_EVENT, syncAuth)
+        return () => window.removeEventListener(AUTH_UPDATED_EVENT, syncAuth)
+    }, [])
+
+    useEffect(() => {
         if (!token) return
 
         const expiry = Number(localStorage.getItem(TOKEN_EXPIRY_KEY))
@@ -42,16 +52,11 @@ export const AuthProvider = ({ children }: PropsContext) => {
 
         const timeout = window.setTimeout(async () => {
             try {
-                const { data } = await api.get<AuthResponse>("/auth/refresh")
-                localStorage.setItem(TOKEN_KEY, data.token)
-                localStorage.setItem(NAME_KEY, data.name)
-                localStorage.setItem(TOKEN_EXPIRY_KEY, String(Date.now() + data.expiresIn))
-                setToken(data.token)
-                setName(data.name)
+                await refreshAccessToken()
             } catch {
                 logout()
             }
-        }, Math.max(expiry - Date.now() - 30_000, 0))
+        }, Math.max(expiry - Date.now() - 120_000, 0))
 
         return () => window.clearTimeout(timeout)
     }, [token])

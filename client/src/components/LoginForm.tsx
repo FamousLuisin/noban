@@ -50,7 +50,7 @@ export default function LoginForm(){
                         return (
                             <Field data-invalid={isInvalid}>
                                 <FieldLabel htmlFor={field.name}>
-                                    Email<span className="text-destructive">*</span>
+                                    E-mail<span className="text-destructive">*</span>
                                 </FieldLabel>
                                 <Input 
                                     id={field.name} 
@@ -59,8 +59,8 @@ export default function LoginForm(){
                                     onBlur={field.handleBlur}
                                     onChange={(e) => field.handleChange(e.target.value)}
                                     aria-invalid={isInvalid}
-                                    placeholder="digit your email here..."
-                                    autoComplete="on"
+                                    placeholder="Digite seu e-mail"
+                                    autoComplete="email"
                                     required
                                 />
                                 {isInvalid && (
@@ -78,7 +78,7 @@ export default function LoginForm(){
                         return (
                             <Field data-invalid={isInvalid}>
                                 <FieldLabel htmlFor={field.name}>
-                                    Password<span className="text-destructive">*</span>
+                                    Senha<span className="text-destructive">*</span>
                                 </FieldLabel>
                                 <InputGroup>
                                     <InputGroupInput
@@ -88,15 +88,15 @@ export default function LoginForm(){
                                         onBlur={field.handleBlur}
                                         onChange={(e) => field.handleChange(e.target.value)}
                                         aria-invalid={isInvalid}
-                                        placeholder="digit your password here..."
-                                        autoComplete="off"
+                                        placeholder="Digite sua senha"
+                                        autoComplete="current-password"
                                         type= {showPassword ? "text" : "password"}
                                         required
                                     />
                                     <InputGroupAddon align="inline-end">
                                         <InputGroupButton
                                             type="button"
-                                            aria-label={showPassword ? "Hide password" : "Show password"}
+                                            aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                                             onClick={() => setShowPassword(!showPassword)}
                                             size="icon-xs"
                                         >
@@ -124,7 +124,7 @@ export default function LoginForm(){
                 <div className="flex justify-end">
                     <Field>
                         <Button type="submit" form="login-form" className="cursor-pointer" disabled={loginMutation.isPending}>
-                            {loginMutation.isPending ? "Entrando..." : "Submit"}
+                            {loginMutation.isPending ? "Entrando..." : "Entrar"}
                         </Button>
                     </Field>
                 </div>

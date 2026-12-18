@@ -31,8 +31,8 @@ export default function AuthDropdown() {
             </>
           ) : (
             <>
-              <DropdownMenuItem className="cursor-pointer" render={<Link to="/login" />}>Login</DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer" render={<Link to="/register" />}>Register</DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer" render={<Link to="/login" />}>Entrar</DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer" render={<Link to="/register" />}>Criar conta</DropdownMenuItem>
             </>
           )}
         </DropdownMenuGroup>

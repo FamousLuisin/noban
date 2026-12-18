@@ -50,7 +50,7 @@ export default function RegisterForm(){
                         return (
                             <Field data-invalid={isInvalid}>
                                 <FieldLabel htmlFor={field.name}>
-                                    Name<span className="text-destructive">*</span>
+                                    Nome<span className="text-destructive">*</span>
                                 </FieldLabel>
                                 <Input 
                                     id={field.name} 
@@ -59,8 +59,8 @@ export default function RegisterForm(){
                                     onBlur={field.handleBlur}
                                     onChange={(e) => field.handleChange(e.target.value)}
                                     aria-invalid={isInvalid}
-                                    placeholder="digit your name here..."
-                                    autoComplete="off"
+                                    placeholder="Digite seu nome"
+                                    autoComplete="name"
                                     required
                                 />
                                 {isInvalid && (
@@ -78,7 +78,7 @@ export default function RegisterForm(){
                         return (
                             <Field data-invalid={isInvalid}>
                                 <FieldLabel htmlFor={field.name}>
-                                    Email<span className="text-destructive">*</span>
+                                    E-mail<span className="text-destructive">*</span>
                                 </FieldLabel>
                                 <Input 
                                     id={field.name} 
@@ -87,8 +87,8 @@ export default function RegisterForm(){
                                     onBlur={field.handleBlur}
                                     onChange={(e) => field.handleChange(e.target.value)}
                                     aria-invalid={isInvalid}
-                                    placeholder="digit your email here..."
-                                    autoComplete="off"
+                                    placeholder="Digite seu e-mail"
+                                    autoComplete="email"
                                     required
                                 />
                                 {isInvalid && (
@@ -106,7 +106,7 @@ export default function RegisterForm(){
                         return (
                             <Field data-invalid={isInvalid}>
                                 <FieldLabel htmlFor={field.name}>
-                                    Password<span className="text-destructive">*</span>
+                                    Senha<span className="text-destructive">*</span>
                                 </FieldLabel>
                                 <InputGroup>
                                     <InputGroupInput
@@ -116,14 +116,14 @@ export default function RegisterForm(){
                                         onBlur={field.handleBlur}
                                         onChange={(e) => field.handleChange(e.target.value)}
                                         aria-invalid={isInvalid}
-                                        placeholder="digit your password here..."
-                                        autoComplete="off"
+                                        placeholder="Crie uma senha"
+                                        autoComplete="new-password"
                                         type= {showPassword ? "text" : "password"}
                                         required
                                     />
                                     <InputGroupAddon align="inline-end">
                                         <InputGroupButton
-                                            aria-label={showPassword ? "Hide password" : "Show password"}
+                                            aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                                             onClick={() => setShowPassword(!showPassword)}
                                             size="icon-xs"
                                             type="button"
@@ -145,7 +145,7 @@ export default function RegisterForm(){
                     }}
                 />
                 <div className="flex justify-end">
-                    <Field><Button type="submit" form="register-form" className="cursor-pointer" disabled={registerMutation.isPending}>{registerMutation.isPending ? "Registrando..." : "Submit"}</Button></Field>
+                    <Field><Button type="submit" form="register-form" className="cursor-pointer" disabled={registerMutation.isPending}>{registerMutation.isPending ? "Criando conta..." : "Criar conta"}</Button></Field>
                 </div>
             </FieldGroup>
         </form>

@@ -27,7 +27,7 @@ export default function AuthDropdown() {
             <>
               <DropdownMenuLabel>Minha conta</DropdownMenuLabel>
               <DropdownMenuItem className="cursor-pointer" render={<Link to="/dashboard" />}>Dashboard</DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer" onClick={logout}>Logout</DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer" onClick={logout}>Sair</DropdownMenuItem>
             </>
           ) : (
             <>

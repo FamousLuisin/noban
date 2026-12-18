@@ -103,7 +103,7 @@ export default function ProjectBoard() {
   return (
     <WorkspaceLayout userName={name} navItems={boardNavItems} activeItem="Quadro" contentId="board">
       <div className="mb-7">
-        <Button variant="ghost" size="sm" className="mb-4 gap-2" render={<Link to="/dashboard" />}>
+        <Button nativeButton={false} variant="ghost" size="sm" className="mb-4 gap-2" render={<Link to="/dashboard" />}>
           <ArrowLeft /> Voltar aos projetos
         </Button>
         {projectQuery.isLoading ? (

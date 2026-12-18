@@ -48,7 +48,7 @@ function App() {
       </div>
       <Details />
       <section ref={flowRef} className="relative overflow-hidden px-5 py-20 sm:px-8 sm:py-28" aria-labelledby="how-it-works">
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-muted/20 via-primary/[0.04] to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-muted/20 via-primary/4 to-transparent" />
         <div className="relative mx-auto max-w-6xl">
           <div className="flow-reveal mx-auto mb-14 max-w-2xl text-center">
             <span className="mb-4 inline-flex rounded-full border border-border bg-card px-4 py-1.5 text-sm font-medium text-muted-foreground">Um fluxo simples</span>
@@ -67,14 +67,14 @@ function App() {
         </div>
       </section>
       <section className="px-5 pb-20 sm:px-8 sm:pb-28">
-        <div className="landing-cta relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-primary/10 bg-gradient-to-br from-primary/5 via-card to-sky-500/10 px-7 py-14 shadow-sm sm:px-14 sm:py-20">
-          <div aria-hidden="true" className="landing-orb landing-orb-one absolute -right-24 -top-36 size-[26rem] rounded-full bg-primary/10 blur-3xl" />
-          <div aria-hidden="true" className="landing-orb landing-orb-two absolute -bottom-48 right-1/3 size-[24rem] rounded-full bg-sky-400/10 blur-3xl" />
+        <div className="landing-cta relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-primary/10 bg-linear-to-br from-primary/5 via-card to-sky-500/10 px-7 py-14 shadow-sm sm:px-14 sm:py-20">
+          <div aria-hidden="true" className="landing-orb landing-orb-one absolute -right-24 -top-36 size-104 rounded-full bg-primary/10 blur-3xl" />
+          <div aria-hidden="true" className="landing-orb landing-orb-two absolute -bottom-48 right-1/3 size-96 rounded-full bg-sky-400/10 blur-3xl" />
           <div className="relative max-w-2xl">
             <span className="landing-words landing-words-one inline-flex items-center gap-2 rounded-full border border-primary/15 bg-background/80 px-4 py-1.5 text-sm text-muted-foreground shadow-sm"><span className="size-2 rounded-full bg-emerald-500" />Seu próximo projeto começa aqui</span>
             <h2 className="landing-words landing-words-two mt-6 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">Mais clareza para fazer acontecer.</h2>
             <p className="landing-words landing-words-three mt-4 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">Reúna suas tarefas, ideias e pessoas em um só lugar. Comece a organizar seu fluxo de trabalho hoje.</p>
-            <div className="landing-words landing-words-four"><Button render={<Link to="/register" />} size="lg" className="mt-8 rounded-full px-6">Criar minha conta <ArrowRight className="ml-1 size-4" /></Button></div>
+            <div className="landing-words landing-words-four"><Button nativeButton={false} render={<Link to="/register" />} size="lg" className="mt-8 rounded-full px-6">Criar minha conta <ArrowRight className="ml-1 size-4" /></Button></div>
           </div>
         </div>
       </section>

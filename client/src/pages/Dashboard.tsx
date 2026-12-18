@@ -11,6 +11,7 @@ import CreateProjectForm from "@/components/CreateProjectForm"
 import ProjectCard from "@/components/project/ProjectCard"
 import type { WorkspaceNavItem } from "@/components/workspace/types"
 import { getProjectDetails, getProjects } from "@/services/dashboard"
+import { getTaskPriorityLabel } from "@/lib/taskPriority"
 
 const dashboardNavItems: WorkspaceNavItem[] = [
   { label: "Visão geral", to: "#overview", icon: LayoutDashboard },
@@ -74,7 +75,7 @@ export default function Dashboard() {
 
           <section id="tasks" className="scroll-mt-6">
             <div className="mb-4 flex items-end justify-between gap-3"><div><h2 className="text-xl font-semibold">Tarefas recentes</h2><p className="mt-1 text-sm text-muted-foreground">Uma visão rápida do que está acontecendo.</p></div></div>
-            <Card><CardContent className="p-0">{detailsQuery.isLoading ? <TaskRowsSkeleton /> : tasks.length === 0 ? <div className="py-10 text-center text-sm text-muted-foreground">As tarefas dos seus projetos aparecerão aqui.</div> : <div className="divide-y">{tasks.slice(0, 5).map((task) => <div key={task.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><div className="flex min-w-0 items-center gap-3"><div className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted"><ListTodo className="size-4 text-muted-foreground" /></div><div className="min-w-0"><p className="truncate text-sm font-medium">{task.title}</p><p className="truncate text-xs text-muted-foreground">{task.project} · {task.stage}</p></div></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">{task.priority || "Normal"}</span></div>)}</div>}</CardContent></Card>
+            <Card><CardContent className="p-0">{detailsQuery.isLoading ? <TaskRowsSkeleton /> : tasks.length === 0 ? <div className="py-10 text-center text-sm text-muted-foreground">As tarefas dos seus projetos aparecerão aqui.</div> : <div className="divide-y">{tasks.slice(0, 5).map((task) => <div key={task.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><div className="flex min-w-0 items-center gap-3"><div className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted"><ListTodo className="size-4 text-muted-foreground" /></div><div className="min-w-0"><p className="truncate text-sm font-medium">{task.title}</p><p className="truncate text-xs text-muted-foreground">{task.project} · {task.stage}</p></div></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">{getTaskPriorityLabel(task.priority)}</span></div>)}</div>}</CardContent></Card>
           </section>
     </WorkspaceLayout>
   )

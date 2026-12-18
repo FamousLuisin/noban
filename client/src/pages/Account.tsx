@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import UpdateEmailForm from "@/components/account/UpdateEmailForm"
 import UpdateNameForm from "@/components/account/UpdateNameForm"
 import UpdatePasswordForm from "@/components/account/UpdatePasswordForm"
+import DeleteAccountDialog from "@/components/account/DeleteAccountDialog"
 import type { WorkspaceNavItem } from "@/components/workspace/types"
 import WorkspaceLayout from "@/components/workspace/WorkspaceLayout"
 import { useAuth } from "@/context/AuthContext"
@@ -49,6 +50,7 @@ export default function Account() {
           <UpdateNameForm currentName={userQuery.data.name} onUpdated={(newName) => { updateName(newName); void userQuery.refetch() }} />
           <UpdateEmailForm currentEmail={userQuery.data.email} onUpdated={() => { void userQuery.refetch() }} />
           <UpdatePasswordForm />
+          <DeleteAccountDialog email={userQuery.data.email} />
         </div>
       )}
     </WorkspaceLayout>

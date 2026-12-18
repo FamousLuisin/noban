@@ -27,8 +27,6 @@ export default function TaskCard({ task, projectId }: TaskCardProps) {
       setIsDeleteOpen(false)
     },
   })
-  const priority = priorityStyles[task.priority]
-
   return (
     <>
       <Card

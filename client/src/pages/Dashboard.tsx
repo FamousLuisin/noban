@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { Link } from "react-router"
 import { ArrowUpRight, BriefcaseBusiness, CheckCircle2, CircleDashed, FolderKanban, Inbox, LayoutDashboard, ListTodo, Plus, Settings } from "lucide-react"
 import { useAuth } from "@/context/AuthContext"
 import { Button } from "@/components/ui/button"
@@ -9,8 +8,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton"
 import WorkspaceLayout from "@/components/workspace/WorkspaceLayout"
 import CreateProjectForm from "@/components/CreateProjectForm"
+import ProjectCard from "@/components/project/ProjectCard"
 import type { WorkspaceNavItem } from "@/components/workspace/types"
 import { getProjectDetails, getProjects } from "@/services/dashboard"
+import { getTaskPriorityLabel } from "@/lib/taskPriority"
 
 const dashboardNavItems: WorkspaceNavItem[] = [
   { label: "Visão geral", to: "#overview", icon: LayoutDashboard },
@@ -68,13 +69,13 @@ export default function Dashboard() {
             <div className="mb-4 flex items-end justify-between gap-3"><div><h2 className="text-xl font-semibold">Seus projetos</h2><p className="mt-1 text-sm text-muted-foreground">Tudo que está em andamento no seu workspace.</p></div><Button variant="ghost" size="sm" className="gap-1">Ver todos <ArrowUpRight /></Button></div>
             {projectsQuery.isLoading ? <ProjectCardsSkeleton /> : projectsQuery.isError ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Não foi possível carregar os projetos. Tente novamente mais tarde.</CardContent></Card> : projects.length === 0 ? <Card className="border-dashed"><CardContent className="flex flex-col items-center py-12 text-center"><FolderKanban className="mb-3 size-9 text-muted-foreground" /><h3 className="font-medium">Seu primeiro projeto começa aqui</h3><p className="mt-1 max-w-sm text-sm text-muted-foreground">Crie um projeto para organizar o trabalho e acompanhar as tarefas em um só lugar.</p><Button className="mt-5 gap-2" onClick={() => setIsCreateProjectOpen(true)}><Plus /> Criar projeto</Button></CardContent></Card> : <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{projects.map((project, index) => {
               const projectTasks = detailedProjects.find(({ id }) => id === project.id)?.stages.flatMap((stage) => stage.tasks) ?? []
-              return <Card key={project.id} className="transition-shadow hover:shadow-md"><CardHeader><div className="mb-2 flex items-center justify-between"><div className={`grid size-10 place-items-center rounded-xl ${index % 2 ? "bg-violet-500/10 text-violet-600" : "bg-sky-500/10 text-sky-600"}`}><FolderKanban className="size-5" /></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">{project.role}</span></div><CardTitle>{project.name}</CardTitle><CardDescription className="line-clamp-2 min-h-10">{project.description || "Sem descrição"}</CardDescription></CardHeader><CardContent><div className="flex items-center justify-between border-t pt-4 text-sm"><span className="text-muted-foreground">{detailsQuery.isLoading ? <Skeleton className="h-4 w-24" /> : `${projectTasks.length} tarefas`}</span><Button variant="ghost" size="sm" className="gap-1" render={<Link to={`/projects/${project.id}`} />}>Abrir <ArrowUpRight /></Button></div></CardContent></Card>
+              return <ProjectCard key={project.id} project={project} index={index} taskCount={projectTasks.length} tasksLoading={detailsQuery.isLoading} />
             })}</div>}
           </section>
 
           <section id="tasks" className="scroll-mt-6">
             <div className="mb-4 flex items-end justify-between gap-3"><div><h2 className="text-xl font-semibold">Tarefas recentes</h2><p className="mt-1 text-sm text-muted-foreground">Uma visão rápida do que está acontecendo.</p></div></div>
-            <Card><CardContent className="p-0">{detailsQuery.isLoading ? <TaskRowsSkeleton /> : tasks.length === 0 ? <div className="py-10 text-center text-sm text-muted-foreground">As tarefas dos seus projetos aparecerão aqui.</div> : <div className="divide-y">{tasks.slice(0, 5).map((task) => <div key={task.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><div className="flex min-w-0 items-center gap-3"><div className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted"><ListTodo className="size-4 text-muted-foreground" /></div><div className="min-w-0"><p className="truncate text-sm font-medium">{task.title}</p><p className="truncate text-xs text-muted-foreground">{task.project} · {task.stage}</p></div></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">{task.priority || "Normal"}</span></div>)}</div>}</CardContent></Card>
+            <Card><CardContent className="p-0">{detailsQuery.isLoading ? <TaskRowsSkeleton /> : tasks.length === 0 ? <div className="py-10 text-center text-sm text-muted-foreground">As tarefas dos seus projetos aparecerão aqui.</div> : <div className="divide-y">{tasks.slice(0, 5).map((task) => <div key={task.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><div className="flex min-w-0 items-center gap-3"><div className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted"><ListTodo className="size-4 text-muted-foreground" /></div><div className="min-w-0"><p className="truncate text-sm font-medium">{task.title}</p><p className="truncate text-xs text-muted-foreground">{task.project} · {task.stage}</p></div></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">{getTaskPriorityLabel(task.priority)}</span></div>)}</div>}</CardContent></Card>
           </section>
     </WorkspaceLayout>
   )

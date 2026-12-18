@@ -27,10 +27,10 @@ export default function About() {
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <Button render={<Link to="/register" />} size="lg" className="rounded-full px-6">
+                    <Button nativeButton={false} render={<Link to="/register" />} size="lg" className="rounded-full px-6">
                         Comece agora <ArrowRight className="ml-1 size-4" />
                     </Button>
-                    <Button render={<a href="#details" />} variant="outline" size="lg" className="rounded-full px-6">
+                    <Button nativeButton={false} render={<a href="#details" />} variant="outline" size="lg" className="rounded-full px-6">
                         Conheça os detalhes <ArrowDown className="ml-1 size-4" />
                     </Button>
                 </div>
@@ -48,14 +48,14 @@ export default function About() {
             </div>
 
             <div className="hero-visual relative mx-auto w-full max-w-2xl px-3 sm:px-6">
-                <div className="hero-glow absolute -inset-5 rounded-[3rem] bg-gradient-to-br from-primary/20 via-sky-500/10 to-violet-500/20 blur-2xl" aria-hidden="true" />
+                <div className="hero-glow absolute -inset-5 rounded-[3rem] bg-linear-to-br from-primary/20 via-sky-500/10 to-violet-500/20 blur-2xl" aria-hidden="true" />
                 <div className="hero-photo relative overflow-hidden rounded-[1.75rem] border border-border/80 bg-card p-2 shadow-2xl shadow-primary/15 sm:p-3">
                     <img
                         src={sticky}
                         alt="Notas coloridas organizadas em um quadro Kanban"
                         className="aspect-4/3 w-full rounded-[1.2rem] object-cover"
                     />
-                    <div className="pointer-events-none absolute inset-2 rounded-[1.2rem] bg-gradient-to-t from-black/35 via-transparent to-black/5 sm:inset-3" aria-hidden="true" />
+                    <div className="pointer-events-none absolute inset-2 rounded-[1.2rem] bg-linear-to-t from-black/35 via-transparent to-black/5 sm:inset-3" aria-hidden="true" />
                     <div className="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/30 bg-background/90 p-4 shadow-lg backdrop-blur sm:bottom-7 sm:left-7 sm:right-7 sm:p-5">
                         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Seu trabalho, em etapas</p>
                         <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">

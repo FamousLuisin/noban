@@ -6,13 +6,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import EditTaskForm from "@/components/project/EditTaskForm"
 import { deleteTask, type Task } from "@/services/dashboard"
+import { getTaskPriorityLabel } from "@/lib/taskPriority"
 
 type TaskCardProps = { task: Task; projectId: string }
 
-const priorityStyles: Record<string, { label: string; className: string }> = {
-  LOW: { label: "LOW", className: "bg-blue-500/10 text-blue-700 dark:text-blue-300" },
-  MEDIUM: { label: "MEDIUM", className: "bg-amber-500/15 text-amber-700 dark:text-amber-300" },
-  HIGH: { label: "HIGH", className: "bg-red-500/10 text-red-700 dark:text-red-300" },
+const priorityStyles: Record<string, string> = {
+  LOW: "bg-blue-500/10 text-blue-700 dark:text-blue-300",
+  MEDIUM: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  HIGH: "bg-red-500/10 text-red-700 dark:text-red-300",
 }
 
 export default function TaskCard({ task, projectId }: TaskCardProps) {
@@ -26,8 +27,6 @@ export default function TaskCard({ task, projectId }: TaskCardProps) {
       setIsDeleteOpen(false)
     },
   })
-  const priority = priorityStyles[task.priority]
-
   return (
     <>
       <Card
@@ -52,8 +51,8 @@ export default function TaskCard({ task, projectId }: TaskCardProps) {
         <CardContent className="px-4 pb-4">
           {task.description && <p className="mb-3 line-clamp-3 text-xs text-muted-foreground">{task.description}</p>}
           <div className="flex items-center justify-between gap-2">
-            <span className={`rounded-full px-2 py-1 text-xs ${priority?.className ?? "bg-muted text-muted-foreground"}`}>
-              {priority?.label ?? task.priority ?? "Normal"}
+            <span className={`rounded-full px-2 py-1 text-xs ${priorityStyles[task.priority] ?? "bg-muted text-muted-foreground"}`}>
+              {getTaskPriorityLabel(task.priority)}
             </span>
             {task.assignedTo && <span className="max-w-28 truncate text-xs text-muted-foreground">{task.assignedTo}</span>}
           </div>

@@ -2,6 +2,7 @@ package com.noki.noban.api.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -58,5 +59,12 @@ public class UserController implements UserControllerDocs {
         userService.updateName(user.getUser(), userChangeNameRequest);
 
         return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> deleteCurrentUser() {
+        CustomUserDetails user = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        userService.deleteUser(user.getUser());
+        return ResponseEntity.noContent().build();
     }
 }

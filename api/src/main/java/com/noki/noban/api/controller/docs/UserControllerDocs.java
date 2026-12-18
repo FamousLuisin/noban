@@ -34,4 +34,9 @@ public interface UserControllerDocs {
         summary = "Alterar nome",
         description = "Altera o nome do usuário autenticado.")
     ResponseEntity<UserResponse> updateName(@RequestBody @Valid UserChangeNameRequest userChangeNameRequest);
+
+    @Operation(
+        summary = "Excluir usuário autenticado",
+        description = "Exclui a conta do usuário autenticado e os dados relacionados conforme as regras de integridade do banco de dados.")
+    ResponseEntity<Void> deleteCurrentUser();
 }

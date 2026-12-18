@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import UpdateEmailForm from "@/components/account/UpdateEmailForm"
 import UpdateNameForm from "@/components/account/UpdateNameForm"
 import UpdatePasswordForm from "@/components/account/UpdatePasswordForm"
+import DeleteAccountDialog from "@/components/account/DeleteAccountDialog"
 import type { WorkspaceNavItem } from "@/components/workspace/types"
 import WorkspaceLayout from "@/components/workspace/WorkspaceLayout"
 import { useAuth } from "@/context/AuthContext"
@@ -36,7 +37,7 @@ export default function Account() {
   return (
     <WorkspaceLayout userName={signedInName} navItems={navItems} activeItem="Minha conta" workspaceLabel="Conta" contentId="account">
       <header className="mb-8">
-        <Button variant="ghost" size="sm" className="mb-4 gap-2" render={<Link to="/dashboard" />}><ArrowLeft /> Voltar ao dashboard</Button>
+        <Button nativeButton={false} variant="ghost" size="sm" className="mb-4 gap-2" render={<Link to="/dashboard" />}><ArrowLeft /> Voltar ao dashboard</Button>
         <p className="mb-1 text-sm text-muted-foreground">Preferências pessoais</p>
         <h1 className="text-3xl font-semibold tracking-tight">Minha conta</h1>
         <p className="mt-2 text-muted-foreground">Atualize seus dados de acesso e as informações do seu perfil.</p>
@@ -49,6 +50,7 @@ export default function Account() {
           <UpdateNameForm currentName={userQuery.data.name} onUpdated={(newName) => { updateName(newName); void userQuery.refetch() }} />
           <UpdateEmailForm currentEmail={userQuery.data.email} onUpdated={() => { void userQuery.refetch() }} />
           <UpdatePasswordForm />
+          <DeleteAccountDialog email={userQuery.data.email} />
         </div>
       )}
     </WorkspaceLayout>

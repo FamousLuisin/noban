@@ -11,11 +11,11 @@ export default function LayoutAuth(){
                     </div>
                    <div className="flex flex-col gap-3">
                         <h1 className="text-6xl text-secondary dark:text-primary">
-                            Build Better Projects.<br />Achieve More Together.
+                            Grandes ideias, projetos incríveis.<br />Tudo feito em equipe.
                         </h1>
                         <p className="text-secondary dark:text-primary">
-                            Organize your workflow, collaborate with your team, and turn great ideas into meaningful results. 
-                            Bring your projects to life with a smarter way to work.
+                            Organize seu fluxo de trabalho, colabore com sua equipe e transforme boas ideias em grandes resultados.
+                            Tire seus projetos do papel com uma forma mais inteligente de trabalhar.
                         </p>
                    </div>
                 </div>

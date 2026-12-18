@@ -9,6 +9,7 @@ declare module "axios" {
 export const TOKEN_KEY = "NobanToken"
 export const NAME_KEY = "NobanName"
 export const TOKEN_EXPIRY_KEY = "NobanTokenExpiry"
+export const AUTH_UPDATED_EVENT = "noban:auth-updated"
 
 export const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL || "http://localhost:8080",
@@ -18,16 +19,17 @@ export const api = axios.create({
     }
 })
 
-let refreshRequest: Promise<string> | null = null
+let refreshRequest: Promise<{ token: string; name: string }> | null = null
 
-async function refreshAccessToken(): Promise<string> {
+export async function refreshAccessToken(): Promise<{ token: string; name: string }> {
   if (!refreshRequest) {
     refreshRequest = api.get<{ token: string; expiresIn: number; name: string }>("/auth/refresh")
       .then(({ data }) => {
         localStorage.setItem(TOKEN_KEY, data.token)
         localStorage.setItem(NAME_KEY, data.name)
         localStorage.setItem(TOKEN_EXPIRY_KEY, String(Date.now() + data.expiresIn))
-        return data.token
+        window.dispatchEvent(new Event(AUTH_UPDATED_EVENT))
+        return { token: data.token, name: data.name }
       })
       .finally(() => { refreshRequest = null })
   }
@@ -58,7 +60,7 @@ api.interceptors.response.use(
     request._refreshRetried = true
 
     try {
-      const token = await refreshAccessToken()
+      const { token } = await refreshAccessToken()
       request.headers.Authorization = `Bearer ${token}`
       return api(request)
     } catch (refreshError) {
